@@ -24,7 +24,7 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
   - Next step: —
 - [ ] 7. Scoring + plan generator + property tests
   - Status: not started
-  - Next step: —
+  - Next step: write an `engine/analysis.py` orchestrator that runs every module on daily + weekly data, then `engine/score.py` (weights from `config/scoring.yaml`) and `engine/plan.py` with property tests (risk ≤ r, stop beyond entry, tranches sum to 100%).
 - [ ] 8. Backtester + Indian cost model + walk-forward
   - Status: not started
   - Next step: —
