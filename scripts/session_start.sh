@@ -26,7 +26,7 @@ if [ -n "$PY_FILES" ]; then
       [ -f "$f" ] && (uv pip install -r "$f" >/dev/null 2>&1 || pip install -q -r "$f")
     done
     for d in . backend; do
-      [ -f "$d/pyproject.toml" ] && (uv pip install -e "$d[dev]" >/dev/null 2>&1 || uv pip install -e "$d" >/dev/null 2>&1 || pip install -q -e "$d")
+      [ -f "$d/pyproject.toml" ] && (uv pip install -e "$d[dev,full]" >/dev/null 2>&1 || uv pip install -e "$d" >/dev/null 2>&1 || pip install -q -e "$d")
     done
     echo "$H" > "$STAMP_DIR/py"
   fi

@@ -1,0 +1,95 @@
+"""Hosted web app (Vercel): open /?s=RELIANCE for a live analysis page that re-polls /api/snapshot every 30 s.
+
+/api/brief?symbol=X returns a plain-text summary (used by the Claude `technicals` skill). Analysis only, no orders.
+Uses the slim core dependencies; the price cache lives in memory (no pyarrow) and files go to /tmp.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault("CACHE_DIR", "/tmp/ta-cache")
+os.environ.setdefault("REPORTS_DIR", "/tmp/ta-reports")
+
+from fastapi import FastAPI, Query  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
+
+from backend.data.providers.yfinance_provider import YFinanceProvider  # noqa: E402
+from backend.services.snapshot import live_snapshot  # noqa: E402
+from backend.services.workspace import Workspace  # noqa: E402
+
+app = FastAPI(title="Live Technicals")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+
+
+@lru_cache
+def ws() -> Workspace:
+    return Workspace(yf=YFinanceProvider(cache=None))
+
+
+@app.get("/", response_class=HTMLResponse)
+def page() -> str:
+    return PAGE
+
+
+@app.get("/api/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.get("/api/snapshot")
+def snap(symbol: str = Query(..., min_length=1), interval: str = "5m", bars: int = 180, horizon: str | None = None,
+         capital: float | None = None, risk_pct: float | None = None):
+    try:
+        return live_snapshot(ws(), symbol, interval, bars, horizon, capital, risk_pct)
+    except LookupError as e:
+        return JSONResponse(status_code=404, content={"error": f"symbol not found: {e}"})
+
+
+def _f(v, d=2):
+    return "—" if v is None else f"{v:,.{d}f}"
+
+
+@app.get("/api/brief", response_class=PlainTextResponse)
+def brief(symbol: str = Query(..., min_length=1), horizon: str | None = None, capital: float | None = None,
+          risk_pct: float | None = None) -> str:
+    try:
+        s = live_snapshot(ws(), symbol, "1d", 20, horizon, capital, risk_pct)
+    except LookupError:
+        return f"Symbol not found: {symbol}. Try RELIANCE.NS, RELIANCE.BO or AAPL."
+    a = s.get("analysis")
+    if not a:
+        return f"{s['symbol']}: analysis unavailable ({s['errors']})"
+    sc, p = a["score"], a["plan"]
+    lines = [f"{s['name']} ({s['symbol']}) {s['exchange']} price {_f(a['price'])} ({_f(a['change_pct'])}%) as of {a['bar_time']} "
+             f"source {a['source']}{' delayed' if a['delayed'] else ''}",
+             f"VERDICT {sc['verdict']} score {sc['total']:+.1f}/100 confidence {sc['confidence']} ({'; '.join(sc['confidence_reasons'])})",
+             "EVIDENCE: " + " | ".join(sc["top_evidence"]),
+             "BREAKDOWN: " + " | ".join(f"{c['name']} w{c['weight']:g} sub {c['sub_score']:+.2f} pts {c['contribution']:+.1f}: {c['explain']}" for c in sc["components"]),
+             "RESISTANCE: " + " | ".join(f"{_f(z['low'])}-{_f(z['high'])} ({z['distance_pct']:+.1f}%) {', '.join(z['tools'][:3])}" for z in a["levels"]["resistance"]),
+             "SUPPORT: " + " | ".join(f"{_f(z['low'])}-{_f(z['high'])} ({z['distance_pct']:+.1f}%) {', '.join(z['tools'][:3])}" for z in a["levels"]["support"]),
+             "PATTERNS: " + (" | ".join(f"{x['name']} {x['status']} breakout {_f(x['breakout'])} target {_f(x['target'])} invalid {_f(x['invalidation'])}" for x in a["patterns"]) or "none active"),
+             f"PLAN {p['horizon']}: {p['status']}" + (f" — {'; '.join(p['no_trade_reasons'])}" if p["status"] != "trade" else
+                 " | " + " | ".join(f"{e['name']} {e['weight']:.0%} {_f(e['zone_low'])}-{_f(e['zone_high'])} qty {e['quantity']} ({e['condition']})" for e in p["entries"])
+                 + f" | stop {_f(p['stop'])} | " + " | ".join(f"{x['name']} {_f(x['price'])}" for x in p["exits"])),
+             "SCENARIOS: " + " | ".join(f"{x['name']}: {x['trigger']} -> {', '.join(_f(t) for t in x['targets'])}" for x in p["scenarios"])]
+    rg, rs, ind = a.get("regime"), (a.get("relative_strength") or {}).get("benchmark"), a.get("india")
+    if rg:
+        lines.append(f"REGIME {rg['label']}: {'; '.join(rg['reasons'])}")
+    if rs:
+        lines.append(f"RS vs {rs['against']}: {rs['rrg_quadrant']}, 12m {rs['relative_pct'].get('12m')}%")
+    if ind and ind.get("fno"):
+        f = ind["fno"]
+        lines.append(f"F&O {f['quadrant']} PCR {_f(f['pcr_oi'])} max call {f['max_call_oi_strike']} max put {f['max_put_oi_strike']}")
+    if ind and ind.get("delivery"):
+        lines.append(f"DELIVERY {ind['delivery']['latest_pct']:.1f}% (20d {ind['delivery']['avg_20d']:.1f}%, {ind['delivery']['trend']})")
+    lines.append(f"NEXT RESULTS {a.get('next_results_date')}")
+    lines.append("SOURCES " + "; ".join(f"{k}: {v}" for k, v in a["sources"].items()))
+    return "\n".join(lines)
