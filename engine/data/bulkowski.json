@@ -1,0 +1,173 @@
+{
+ "_meta": {
+  "source": "Thomas N. Bulkowski, Encyclopedia of Chart Patterns (2nd ed.) and thepatternsite.com; bull-market statistics",
+  "approximate": true,
+  "note": "Values are approximate recollections of Bulkowski's published averages and must be verified against the source before relying on them. Failure = breakout that fails to move 5% before reversing. performance_rank and failure_rank are computed within this table (1 = best) separately for upward and downward breakouts."
+ },
+ "double_bottom": {
+  "bullish": {
+   "avg_move_pct": 40,
+   "failure_rate_pct": 11
+  }
+ },
+ "double_top": {
+  "bearish": {
+   "avg_move_pct": 17,
+   "failure_rate_pct": 17
+  }
+ },
+ "triple_bottom": {
+  "bullish": {
+   "avg_move_pct": 37,
+   "failure_rate_pct": 4
+  }
+ },
+ "triple_top": {
+  "bearish": {
+   "avg_move_pct": 19,
+   "failure_rate_pct": 10
+  }
+ },
+ "head_and_shoulders_top": {
+  "bearish": {
+   "avg_move_pct": 22,
+   "failure_rate_pct": 7
+  }
+ },
+ "head_and_shoulders_bottom": {
+  "bullish": {
+   "avg_move_pct": 45,
+   "failure_rate_pct": 3
+  }
+ },
+ "rounding_bottom": {
+  "bullish": {
+   "avg_move_pct": 43,
+   "failure_rate_pct": 5
+  }
+ },
+ "cup_with_handle": {
+  "bullish": {
+   "avg_move_pct": 34,
+   "failure_rate_pct": 5
+  }
+ },
+ "ascending_triangle": {
+  "bullish": {
+   "avg_move_pct": 35,
+   "failure_rate_pct": 13
+  },
+  "bearish": {
+   "avg_move_pct": 19,
+   "failure_rate_pct": 11
+  }
+ },
+ "descending_triangle": {
+  "bullish": {
+   "avg_move_pct": 47,
+   "failure_rate_pct": 7
+  },
+  "bearish": {
+   "avg_move_pct": 16,
+   "failure_rate_pct": 16
+  }
+ },
+ "symmetrical_triangle": {
+  "bullish": {
+   "avg_move_pct": 31,
+   "failure_rate_pct": 9
+  },
+  "bearish": {
+   "avg_move_pct": 18,
+   "failure_rate_pct": 19
+  }
+ },
+ "rectangle": {
+  "bullish": {
+   "avg_move_pct": 46,
+   "failure_rate_pct": 10
+  },
+  "bearish": {
+   "avg_move_pct": 17,
+   "failure_rate_pct": 15
+  }
+ },
+ "rising_wedge": {
+  "bullish": {
+   "avg_move_pct": 38,
+   "failure_rate_pct": 6
+  },
+  "bearish": {
+   "avg_move_pct": 15,
+   "failure_rate_pct": 24
+  }
+ },
+ "falling_wedge": {
+  "bullish": {
+   "avg_move_pct": 38,
+   "failure_rate_pct": 11
+  },
+  "bearish": {
+   "avg_move_pct": 15,
+   "failure_rate_pct": 25
+  }
+ },
+ "broadening": {
+  "bullish": {
+   "avg_move_pct": 29,
+   "failure_rate_pct": 15
+  },
+  "bearish": {
+   "avg_move_pct": 15,
+   "failure_rate_pct": 20
+  }
+ },
+ "flag_bull": {
+  "bullish": {
+   "avg_move_pct": 23,
+   "failure_rate_pct": 9
+  }
+ },
+ "flag_bear": {
+  "bearish": {
+   "avg_move_pct": 17,
+   "failure_rate_pct": 18
+  }
+ },
+ "pennant_bull": {
+  "bullish": {
+   "avg_move_pct": 25,
+   "failure_rate_pct": 11
+  }
+ },
+ "pennant_bear": {
+  "bearish": {
+   "avg_move_pct": 16,
+   "failure_rate_pct": 22
+  }
+ },
+ "bump_and_run_top": {
+  "bearish": {
+   "avg_move_pct": 23,
+   "failure_rate_pct": 10
+  }
+ },
+ "bump_and_run_bottom": {
+  "bullish": {
+   "avg_move_pct": 55,
+   "failure_rate_pct": 8
+  }
+ },
+ "island_reversal_top": {
+  "bearish": {
+   "avg_move_pct": 17,
+   "failure_rate_pct": 17
+  }
+ },
+ "island_reversal_bottom": {
+  "bullish": {
+   "avg_move_pct": 31,
+   "failure_rate_pct": 12
+  }
+ }
+}

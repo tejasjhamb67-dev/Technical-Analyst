@@ -44,3 +44,24 @@ Format: decision — alternatives — reason.
 - **Classic pivots** are taken from the previous completed **month** for daily analysis.
 - **Candle confirmation:** the next bar closes beyond the signal bar's close in the signal's direction. Trend context means the prior close is below/above its SMA10 and below/above the close 5 bars earlier. Neutral signals (plain doji) are not reported at levels.
 - **Trendlines:** every pair of the last 15 pivots in the lookback is tried. A candidate needs ≥3 touches within 0.25×ATR and ≤1 close through the line between its anchors. Lines are ranked by touches − 2×violations, preferring recent ones. At most 2 per side are kept.
+
+## Milestone 5
+- **Pattern swings use a finer ZigZag (k = 1.5×ATR)** than the trend structure (2.5 daily / 2 weekly), so smaller formations such as shoulders and handles show up.
+- **Shared lifecycle** for every pattern:
+  - forming: complete, but no close beyond the breakout level.
+  - confirmed: closed beyond the breakout level. Volume-confirmed when breakout volume ≥ 1.5× the prior 50-bar average.
+  - target hit.
+  - failed: either closed through the invalidation level before breaking out, or moved less than 5% beyond the breakout before closing back through it (Bulkowski's definition).
+  - A forming pattern that does not break out within 60 bars is dropped.
+  - The breakout scan only looks at bars after the pattern's last point, and a test checks there is no look-ahead.
+- **Geometric tolerances:**
+  - Double/triple tops and bottoms: peaks within 3%, a valley at least 3×ATR deep, at least 10 bars long.
+  - Head & shoulders: head ≥ 0.5×ATR beyond the shoulders, shoulders within 5% of the head price, height ≥ 2×ATR. The sloped neckline must not cut the shoulders. It is "complex" when another swing matches the shoulder level within 40 bars.
+  - Triangles, rectangles, wedges and broadening formations: 4–7 alternating swings over 15–250 bars, each boundary fitted within 0.5×ATR, ≥90% of closes inside. A boundary is "flat" if it drifts ≤1×ATR over the pattern. Converging means the end width is under 0.8× the start width; diverging means over 1.2×.
+  - Flags and pennants: a pole ≥4×ATR within 15 bars, a 5–20 bar consolidation narrower than half the pole, with no new extreme and a retracement under 50%. The pattern ends at the bar before price exits the channel.
+  - Cup with handle (O'Neil): cup 7–65 weeks, 12–33% deep, rims within 5%, bottom in the middle 60%. The handle lasts 1–4 weeks, stays in the upper half, retraces ≤15%, and has lower average volume than the cup.
+  - Rounding bottom: a quadratic fit with R² ≥ 0.7, vertex in the middle half, ends within 10% of each other, depth ≥ 4×ATR.
+  - Bump-and-run: a lead-in regression line over the first 60% of a 160-bar window. The bump must deviate ≥2× the lead-in's maximum deviation and ≥3×ATR, on a slope ≥1.5× steeper.
+  - Island reversal: gap, 1–15 bars, then an opposite gap with no overlap.
+- **Targets:** measured moves (height added at the breakout). Wedges and bump-and-run target a return toward the pattern start, as Bulkowski observes. Flags and pennants project the pole.
+- **`bulkowski.json` holds approximate statistics** (average move %, failure rate %) recalled from Bulkowski's Encyclopedia and thepatternsite.com, flagged `approximate: true`. The source could not be fetched from the sandbox to verify them. `performance_rank` and `failure_rank` are computed within this table, per breakout direction, rather than copied as Bulkowski's own rank numbers. Verify the figures before quoting them.

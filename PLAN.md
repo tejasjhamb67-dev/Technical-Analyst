@@ -16,11 +16,11 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
   - Status: done. Modules are `engine/{overlay,structure,levels,trendlines,fibonacci,candles,divergence}.py`, tested on synthetic data and on recorded RELIANCE, TCS, HDFCBANK, ^NSEI, AAPL and SUZLON. 111 tests pass.
   - Next step: —
-- [ ] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
-  - Status: not started
-  - Next step: write `engine/patterns.py` (a detector per pattern using swings and fractals from `engine/structure.py`) and `engine/data/bulkowski.json`.
+- [x] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
+  - Status: done. `engine/patterns.py` covers H&S (incl. complex/inverse), double/triple tops and bottoms, rounding bottom, cup with handle, triangles, rectangles, wedges, broadening, flags, pennants, bump-and-run and island reversals, with a shared breakout/target/failure lifecycle and overlays. Synthetic tests per pattern plus consistency tests on 5 recorded symbols. 132 tests pass.
+  - Next step: —
 - [ ] 6. Relative strength, regime, India extras (with fixtures), seasonality
-  - Status: not started
+  - Status: not started. Next step: `engine/relative_strength.py` (Mansfield RS, RRG) using the recorded ^NSEI/^CNXIT/^GSPC/XLK fixtures; record NSE delivery/FII-DII/option-chain fixtures (www.nseindia.com is allowlisted).
   - Next step: —
 - [ ] 7. Scoring + plan generator + property tests
   - Status: not started
