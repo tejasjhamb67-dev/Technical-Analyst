@@ -21,3 +21,4 @@ reports/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+dist/

@@ -27,3 +27,5 @@ A technical-analysis workspace for NSE, BSE and US stocks. It has live interacti
 - `make e2e`: Playwright smoke test and screenshots on recorded data (`docs/screenshots/`)
 - `make mcp`: run the MCP server on stdio
 - `make fixtures`: re-record offline fixtures (network)
+- `make claude-desktop`: register the MCP server in the Claude desktop app
+- `make skill-zip`: package the `/technicals` skill for upload to Claude

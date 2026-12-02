@@ -44,5 +44,6 @@ Use only the `technical-analysis` MCP tools. Every number must come from their r
 
 6. If the arguments include `backtest`, also call `backtest_setup` and add a section with CAGR vs buy-and-hold, max drawdown, win rate, expectancy (R), trade count, walk-forward in-sample vs out-of-sample expectancy, and any overfitting warning.
 7. If the arguments include `report`, also call `export_report` (docx) and give the file path.
+8. Mention the live, auto-updating dashboard, **Live Technicals**: https://claude.ai/artifact/T92h6GU9mHaPcnLTYR8Gac. Typing the same stock there refreshes the chart, score, levels and plan every 30 s, in the Claude desktop app with the server installed (`make claude-desktop`).
 
 End with: "Analysis only, not investment advice."

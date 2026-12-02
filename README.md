@@ -59,6 +59,18 @@ Keys live only in `.env` (git-ignored) or Codespaces secrets, and are never logg
 - **Chart:** drawing tools (trendline, horizontal ray, Fibonacci, zone, measured move); click to place, select, drag to move, Delete to remove. Click any zone, line or pattern to see why it was detected.
 - **Right panel:** Verdict · Levels · Patterns & Signals · Plan (edit capital/risk/horizon, mark tranches taken) · Scenarios · Backtest · Context.
 
+## Use it in the Claude app: `/technicals` and the live dashboard
+
+1. Run `make setup && make claude-desktop`. This registers the `technical-analysis` server in the Claude desktop app; your existing config is backed up first.
+2. Restart the Claude desktop app.
+3. Run `make skill-zip`, then upload `dist/technicals-skill.zip` in Claude under **Settings → Capabilities → Skills**.
+4. In any chat, type `/technicals reliance` (or `/technicals tcs positional 10L 1%`, or add `backtest` or `report`). You get the verdict, score breakdown, levels, patterns, plan, scenarios and context.
+5. Open **[Live Technicals](https://claude.ai/artifact/T92h6GU9mHaPcnLTYR8Gac)** in the desktop app and type a stock. The chart, score, levels and plan refresh every 30 s from the server on your computer.
+
+The live page and the skill need the Claude **desktop** app, because the analysis server runs on your machine. In a plain browser tab the page shows setup steps instead. Using it from claude.ai on the web or phone would need the server hosted publicly as a connector.
+
+In Claude Code, the same `/technicals` command ships in `.claude/commands/` and works in this repo without the steps above.
+
 ## Use it from Claude (MCP)
 
 The repo's `.mcp.json` registers the server, so Claude Code opened in this folder picks it up automatically. You can also register it by hand:

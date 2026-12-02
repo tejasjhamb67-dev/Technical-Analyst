@@ -181,3 +181,9 @@ Format: decision — alternatives — reason.
 - **`analyze_stock` returns a compact summary by default** (≈11 KB instead of ≈180 KB). Swing lists, every level cluster with its members, chart overlays and the seasonality heatmap overflowed chat limits. `detail=true` still returns everything.
 - **The Nifty 50 universe** (breadth and RS quintile) is fetched with one bulk `yf.download(period="2y")` and cached per day, instead of 50 full-history requests. A cold first analysis dropped from over 60 s (MCP timeout) to about 28 s; later stocks take about 5 s. Replay providers in tests keep the per-symbol path.
 - **Store switched from DuckDB to SQLite (WAL)**, reopening the milestone 9 decision. DuckDB lets only one process open a database file for writing, so `make dev` and the MCP server (started by Claude) locked each other out. The `/technicals` test caught this. The SPEC allows "DuckDB (or SQLite)". The file is `data/cache/ta.sqlite`.
+- **Live dashboard in Claude: "Live Technicals"** (https://claude.ai/artifact/T92h6GU9mHaPcnLTYR8Gac).
+  - It is a published page that declares the `mcp` capability for `host:technical-analysis`, the user's local server reached through the Claude desktop app.
+  - It polls the new `live_snapshot` tool with `watchTool`, `refetchInterval` 30 s (the runtime's floor). `live_snapshot` returns the quote, recent candles and the compact analysis and plan in one read-only call.
+  - Read tools carry `readOnlyHint` so the app can poll them without asking for confirmation each time.
+  - Host servers only answer inside the Claude app for the page's owner, so a browser tab shows setup steps. Web and mobile would need the server hosted as a remote connector (not done: it needs a hosting account).
+- **`make claude-desktop`** writes the server entry into `claude_desktop_config.json` (macOS, Windows, Linux), backing up the old file. **`make skill-zip`** packages `claude-skill/technicals/SKILL.md` for upload as a Claude skill.
