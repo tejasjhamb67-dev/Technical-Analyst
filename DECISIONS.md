@@ -115,3 +115,19 @@ Format: decision — alternatives — reason.
 - **Walk-forward:** rolling 3-year in-sample / 1-year out-of-sample windows, stepping 1 year. The in-sample objective is expectancy in R (at least 3 trades), searched over an 18-combination grid (entry score 20/30/40 × breakout 20/55 × stop 2/2.5/3 ATR). The **overfitting warning** fires when combinations × windows exceeds half the out-of-sample trade count.
 - **Setup statistics for scenarios:** hit rate = trades that reached Target 1; stop rate = trades stopped before Target 1. When the stock has fewer than 30 trades, `pooled_stats` adds sector peers, weighted by trade count.
 - **Cost-rate verification:** the rates in `config/costs.yaml` match the NSE schedule effective 1 Oct 2024 (transaction charge 0.00297%) and the post-2023 STT and stamp-duty rates. The live NSE and broker calculators are unreachable from the sandbox, so this could not be re-checked online during the build.
+
+## Milestone 9
+- **Provider order** in the router: Upstox (INR, when logged in), Kite (INR, when a Connect key and token exist), yfinance, Alpha Vantage (daily only, budgeted), Twelve Data (non-INR only, budgeted). Unavailable providers are skipped, and each response records its source.
+- **The engine always analyses adjusted daily history from yfinance** (long, corporate-action adjusted), even when Upstox serves the chart's live candles. Upstox candles are as traded. Without a live feed, analyses are labelled delayed.
+- **Upstox V3:**
+  - OAuth authorisation-code flow, with `UPSTOX_REDIRECT_URI` from `.env`. The token is stored in `data/cache/upstox_token.json` and treated as expiring at 03:30 IST.
+  - The instrument master (`complete.json.gz`) is cached daily. Candles come from `/v3/historical-candle` plus the intraday endpoint; quotes from `/v3/market-quote/ltp`.
+  - The Market Data Feed V3 WebSocket is authorised via `/v3/feed/market-data-feed/authorize`. `upstox-python-sdk` is a dependency only for its `MarketDataFeedV3_pb2` protobuf classes; the feed client itself is ours, built on `websockets` with reconnect backoff.
+- **Kite** is optional and REST-only: login checksum flow, instruments CSV, historical candles, `/quote/ohlc`. Its stream polls every 2 s, because KiteTicker would need the extra `kiteconnect` package.
+- **Request budgets** (`backend/data/providers/budget.py`) persist to disk and fail fast with `BudgetExceeded`, without sleeping: Alpha Vantage 25/day and 5/min, Twelve Data 800/day and 8/min. Alpha Vantage is reached only after yfinance fails, or for news sentiment on demand.
+- **Streaming:**
+  - One hub task per symbol fans out to all WebSocket clients and is cancelled when the last client leaves.
+  - Message types: `hello`, `tick`, `candle` (with `closed`), `light` (zone distances + plan tracker, sent on every tick), `analysis` (full re-run on every candle close) and `status` (market closed heartbeat).
+  - Live candles are seeded from the provider's latest bar; late ticks for closed buckets are ignored. Upstox cumulative volume (`vtt`) is differenced into per-bucket volume.
+- **Storage:** DuckDB (`data/cache/ta.duckdb`) holds analysis snapshots (score history, used for score-band alerts), drawings, plan state (taken tranches) and accumulated FII/DII rows. Parquet holds the price cache.
+- **Tests never hit broker or data APIs:** `httpx.MockTransport` for Upstox, Kite, Alpha Vantage and Twelve Data, a protobuf message built with the SDK classes for feed decoding, and recorded fixtures for yfinance and NSE. `pytest-timeout` (300 s) guards CI against hangs.

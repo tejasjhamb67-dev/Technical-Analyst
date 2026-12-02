@@ -16,6 +16,8 @@ FIXTURES = Path(__file__).parent / "fixtures" / "yf"
 def fixture_fetch(symbol: str, interval: str, period=None, start=None, end=None) -> pd.DataFrame:
     path = FIXTURES / f"{safe_name(symbol)}_{interval}.parquet"
     if not path.exists():
+        path = FIXTURES / f"universe_{safe_name(symbol)}_{interval}.parquet"
+    if not path.exists():
         raise FileNotFoundError(f"no fixture for {symbol} {interval}")
     df = pd.read_parquet(path)
     if start is not None:

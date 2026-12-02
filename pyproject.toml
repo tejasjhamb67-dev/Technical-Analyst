@@ -23,6 +23,8 @@ dependencies = [
   "apscheduler>=3.10,<4",
   "pandas-market-calendars>=4.4",
   "python-dotenv>=1.0",
+  "upstox-python-sdk>=2.0",  # only for the Market Data Feed V3 protobuf classes
+  "websockets>=12",
 ]
 
 [project.optional-dependencies]
@@ -30,6 +32,7 @@ dev = [
   "pytest>=8",
   "pytest-asyncio>=0.23",
   "hypothesis>=6.100",
+  "pytest-timeout>=2.3",
   "ta>=0.11",
   "ruff>=0.5",
 ]
@@ -45,6 +48,7 @@ testpaths = ["tests"]
 markers = ["live: hits real data providers (skipped unless --live / make test-live)"]
 addopts = "-q"
 asyncio_default_fixture_loop_scope = "function"
+timeout = 300
 filterwarnings = ["ignore::DeprecationWarning:starlette.*", "ignore:Using `httpx`"]
 
 [tool.ruff]
