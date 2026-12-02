@@ -10,11 +10,11 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 2. Data layer: yfinance provider, cache, symbol resolver, market calendar, recorded fixtures (RELIANCE.NS, TCS.NS, HDFCBANK.NS, ^NSEI, ^INDIAVIX, AAPL)
   - Status: done. yfinance provider (throttle, retry, parquet cache), resolver, XNSE/NYSE calendar, resampling and router. Real fixtures for 17 daily series plus RELIANCE/^NSEI/AAPL intraday are in `tests/fixtures/yf/` (re-record with `python scripts/record_fixtures.py`). 36 tests pass.
   - Next step: —
-- [ ] 3. Indicators + tests cross-checked against `ta`
-  - Status: in progress
+- [x] 3. Indicators + tests cross-checked against `ta`
+  - Status: done. `engine/indicators.py` has every Section 4.6 indicator plus `IndicatorParams`/`compute_all`. Cross-checked against `ta` within 1e-6 on RELIANCE.NS and AAPL; `ta` bugs are documented in DECISIONS. 83 tests pass.
   - Next step: —
 - [ ] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
-  - Status: not started
+  - Status: in progress
   - Next step: —
 - [ ] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
   - Status: not started

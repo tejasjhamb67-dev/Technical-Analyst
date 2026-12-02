@@ -20,3 +20,16 @@ Format: decision — alternatives — reason.
 - **Symbol resolver** uses a seed list (`engine/data/instruments.json`: Nifty 50 with BSE codes, sectors and sector indices, plus key indices and US large caps) first, then live Yahoo search. This makes "500325", "reliance" and "AAPL" resolve offline and fast.
 - **Sector benchmarks:** Nifty sectoral indices on Yahoo (`^CNXIT`, `^NSEBANK`, `^CNXENERGY`, …). US stocks use SPDR sector ETFs (XLK, …), with ^GSPC as the benchmark.
 - **Market calendar:** `pandas_market_calendars` XNSE for NSE/BSE and NYSE for US. FX and commodities use a simple 24x5 calendar.
+
+## Milestone 3
+- **EMA seeding:** `ewm(span, adjust=False, min_periods=n)`, which matches `ta` exactly. **Wilder smoothing** (RSI, ATR, ADX) is seeded with the SMA of the first n values, as Wilder defined it. `ta`'s EWM-seeded RSI converges to it within 1e-6 after the 300-bar warm-up used in the tests.
+- **`ta` bugs found during cross-checks; our implementation follows the standard definition:**
+  - ADX: `ta`'s smoothing loops stop one bar early, so its last ADX/DI value is invalid. Cross-checks exclude the final bar.
+  - PSAR: `ta` clamps the SAR to the bar i-2 extreme first and the i-1 extreme second, and in downtrends assigns by label (a no-op on a DatetimeIndex). We use Wilder's rule: the SAR never goes inside either of the prior two bars. `psar(clamp="ta")` reproduces `ta`'s order, used only to validate the rest of the algorithm on a RangeIndex.
+  - OBV: `ta` adds volume on unchanged closes. Granville's OBV adds 0. Cross-checked on bars where the close changed.
+- **Stochastic (14,3,3) is the slow stochastic:** %K = SMA3(fast %K), %D = SMA3(%K).
+- **Keltner** = EMA(20) ± 2×ATR(10). The SPEC says "(20, 2×ATR)" without an ATR period, and 10 is the common default (and `ta`'s).
+- **Aroon** follows `ta`/TA-Lib: window n+1, and ties go to the oldest extreme.
+- **Ichimoku** lines are computed unshifted. The chart shifts spans A/B forward 26 bars and the chikou back 26.
+- **Session VWAP** uses the typical price until the session has volume, because Yahoo's NSE opening 5m bar often reports 0 volume.
+- **12-1 month ROC** uses 252/21 trading days.
