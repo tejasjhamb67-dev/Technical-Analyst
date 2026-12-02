@@ -128,6 +128,17 @@ class _StripPrefix:
     async def __call__(self, scope, receive, send):
         if scope.get("type") in ("http", "websocket"):
             path = scope.get("path", "/")
+            headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+            for h in ("x-vercel-original-path", "x-forwarded-uri", "x-original-uri", "x-matched-path"):
+                if h in headers and headers[h].startswith("/") and headers[h] != path and not headers[h].startswith("/api/index"):
+                    path = headers[h].split("?")[0]
+                    break
+            # Query routing survives any rewrite: /?api=brief&symbol=TCS -> /api/brief
+            from urllib.parse import parse_qs
+
+            api = parse_qs(scope.get("query_string", b"").decode()).get("api", [None])[0]
+            if api and api.replace("_", "").isalnum():
+                path = f"/api/{api}"
             i = path.find("/api/", 1)
             if path.rstrip("/") in ("/api/index", "/api/index.py"):
                 path = "/"

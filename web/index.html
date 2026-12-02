@@ -183,7 +183,7 @@ function notice(kind, title, html) { $("notice").innerHTML = kind ? `<div class=
 async function load() {
   const my = ++seq;
   try {
-    const r = await fetch(`/api/snapshot?${new URLSearchParams(args())}`);
+    const r = await fetch(`/?${new URLSearchParams({ api: "snapshot", ...args() })}`);
     const body = await r.json();
     if (my !== seq) return;
     if (!r.ok) { notice("warn", `Could not analyse "${symbol}"`, `<p>${esc(body.error || r.status)}</p><p class="small">Try the exact ticker, e.g. RELIANCE.NS, 500325 or AAPL.</p>`); return }
