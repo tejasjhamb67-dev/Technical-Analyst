@@ -99,3 +99,19 @@ Format: decision — alternatives — reason.
 - **Scenario probabilities** come from `SetupStats` (backtest hit rate, stop rate, sample size). Until the backtest runs they show "pending backtest".
 - **F&O expiry:** taken from the F&O bhavcopy when available, else the last Tuesday of the month (NSE's monthly expiry day since September 2025). Nifty rebalancing dates are approximate (end of March/September).
 - **Sector ETFs** (XLK, XLF, …) are added to the resolver seed list as US sector benchmarks.
+
+## Milestone 8
+- **The historical score is the indicator-computable subset.** Each backtest bar runs `compute_score` on the weekly trend (40-week MA ≈ SMA200 with its 50-day slope), the daily stack/ADX, momentum, RS (with a benchmark), volume and regime. The pattern/level component scores 0, because re-running pattern detection per bar would take minutes. Its role is played by the breakout trigger: close above the prior N-bar high on ≥1.5× the 50-day volume.
+- **Order handling:**
+  - Signals are evaluated at bar t's close. Market orders (T1, T3, exits) fill at bar t+1's open.
+  - Resting orders (stop, T2 limit at the breakout/throwback level, targets) fill at their level, or at the open when price gaps through.
+  - Slippage (0.05%) worsens every fill. Costs per order come from `config/costs.yaml`.
+- **Exits:**
+  - Target 1 = 2R: sell 33%, then move the stop to the average entry (breakeven).
+  - Target 2 = 3.5R: sell half of the remainder. This approximates the measured target, which can't be re-derived per bar.
+  - Runner: Chandelier (Positional), the 20-day low (Swing), or SMA200 ≈ 40-week MA (Long-term).
+  - Time stop: no 1R excursion within the horizon's holding period. Thesis stop: score < 0.
+- **Sizing** uses the equity at entry: n = equity × r / Σ wᵢ(refᵢ − stop), capped so the whole position fits in cash. T1 buys 40% of n.
+- **Walk-forward:** rolling 3-year in-sample / 1-year out-of-sample windows, stepping 1 year. The in-sample objective is expectancy in R (at least 3 trades), searched over an 18-combination grid (entry score 20/30/40 × breakout 20/55 × stop 2/2.5/3 ATR). The **overfitting warning** fires when combinations × windows exceeds half the out-of-sample trade count.
+- **Setup statistics for scenarios:** hit rate = trades that reached Target 1; stop rate = trades stopped before Target 1. When the stock has fewer than 30 trades, `pooled_stats` adds sector peers, weighted by trade count.
+- **Cost-rate verification:** the rates in `config/costs.yaml` match the NSE schedule effective 1 Oct 2024 (transaction charge 0.00297%) and the post-2023 STT and stamp-duty rates. The live NSE and broker calculators are unreachable from the sandbox, so this could not be re-checked online during the build.

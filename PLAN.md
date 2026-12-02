@@ -25,8 +25,8 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 7. Scoring + plan generator + property tests
   - Status: done. `engine/analysis.py` (orchestrator, about 1 s per stock), `engine/score.py` (graded components with full breakdown and confidence), and `engine/plan.py` (entries, stop, sizing, exits, scenarios, cone, calendar, live tracker). Hypothesis property tests cover 300 plans. 165 tests pass.
   - Next step: —
-- [ ] 8. Backtester + Indian cost model + walk-forward
-  - Status: not started
+- [x] 8. Backtester + Indian cost model + walk-forward
+  - Status: done. `engine/backtest.py`: event-driven replay of the plan (T1/T2/T3, stop, targets, trail, time and thesis stops), Indian cost model, metrics, R distribution, walk-forward with an overfitting warning, and pooled setup stats. 10 years of daily data takes about 1 s. 174 tests pass.
   - Next step: —
 - [ ] 9. FastAPI REST + WebSocket streaming + live candle builder; Upstox V3 + OAuth; Kite (optional); AV / Twelve Data fallbacks with budgets
   - Status: not started
