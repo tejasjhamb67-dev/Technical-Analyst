@@ -190,3 +190,17 @@ Format: decision — alternatives — reason.
 - **Hosted web app on Vercel** (`api/index.py` + `web/index.html`), because the user has no Claude desktop app. `/?s=RELIANCE` shows the live page, which re-polls `/api/snapshot` every 30 s. `/api/brief` returns a plain-text summary that the claude.ai `technicals` skill fetches.
   - Core dependencies are slimmed to what the web app needs. `uvicorn[standard]`, pyarrow, matplotlib, python-docx, the Upstox SDK, websockets and mcp moved to the `full` extra, which `make setup` installs.
   - On Vercel the price cache is in memory and files go to `/tmp`. Compact/snapshot logic moved to `backend/services/snapshot.py`, shared by MCP and the web app. NSE bhavcopies are fetched in parallel.
+
+## Web redesign (institutional UI): Markets home, command palette, stock page
+- **Kept the hosted app build-free (vanilla JS), not the React `frontend/`.** The Vercel function rewrites every path, so there are no static asset URLs. `api/index.py` inlines `web/app.css`, `web/app.js` and `web/universe.json` into `web/index.html` at import. It is one request per page, the universe is ready instantly for search, and no Node build runs on Vercel.
+- **Universe = Nifty Total Market (752), from NSE's index constituent CSV.** niftyindices.com refuses automated clients, so `scripts/build_universe.py` reads the identical file on nsearchives.nseindia.com. A copy is kept in `tests/fixtures/web/`, and a test checks that `web/universe.json` matches it.
+- **Sectors.** NSE's `Industry` column is the macro-sector level. Financial Services is split into Banks – Private / Banks – PSU / Insurance / Capital Markets / NBFC & Housing Finance, and Automobile into OEMs vs Auto Components, using explicit symbol lists in the script. Changes to the brief's example list:
+  - NSE "Services" (ports, logistics, airlines, staffing) became **Logistics & Business Services**.
+  - Paytm and Pine Labs went to IT & Tech.
+  - Forest Materials (JK Paper) went to Diversified.
+  - IDBI and J&K Bank went to Private (RBI's classification).
+- **Sector prices load lazily.** A new `/?api=quotes` endpoint fetches the last two daily closes per symbol in one bulk yfinance call (≤150 symbols), cached 60 s. It runs only when a sector is opened, so the home page costs no data calls. Open sectors refresh every 60 s.
+- **Market pill** uses `/?api=market` (XNSE exchange calendar, so holidays count), re-checked every 5 min. If that call fails, it falls back to Mon–Fri 09:15–15:30 IST.
+- **Light theme only, Inter with tabular figures, IBM Plex Mono for source strings.** Green and red are reserved for price direction and bull/bear tags; everything else is navy and greys. Times are shown in IST. Plain dates from the engine (YYYY-MM-DD) are printed as given, never shifted through a time zone. Large INR amounts use lakh/crore.
+- **Default chart interval is 1D** (was 5m); the analysis is daily-based and 1D carries every level line in context. 1m was dropped from the switcher (Yahoo keeps only 7 days of it).
+- **Engine numbers untouched.** Issues found during the audit are listed in AUDIT.md, not fixed.

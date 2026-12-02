@@ -25,6 +25,9 @@ A technical-analysis workspace for NSE, BSE and US stocks. It has live interacti
 - `make test-live`: tests that hit real data providers
 - `make lint`: ruff and eslint
 - `make e2e`: Playwright smoke test and screenshots on recorded data (`docs/screenshots/`)
+- `make web`: hosted web app on :8766
+- `make e2e-web`: web app smoke test and screenshots on recorded data
+- `make universe`: rebuild `web/universe.json` (network)
 - `make mcp`: run the MCP server on stdio
 - `make fixtures`: re-record offline fixtures (network)
 - `make claude-desktop`: register the MCP server in the Claude desktop app
