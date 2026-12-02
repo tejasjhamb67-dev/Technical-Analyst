@@ -1,9 +1,10 @@
-tests/
-frontend/
-docs/
-dist/
-data/
-.venv/
-node_modules/
-claude-skill/
-scripts/
+# Anchored with a leading "/": an unanchored "data/" would also drop backend/data and engine/data.
+/tests/
+/frontend/
+/docs/
+/dist/
+/data/
+/.venv/
+/node_modules/
+/claude-skill/
+/scripts/

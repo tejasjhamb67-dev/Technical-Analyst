@@ -1,4 +1,4 @@
 {
-  "functions": { "api/index.py": { "maxDuration": 60, "excludeFiles": "{tests,frontend,docs,node_modules,.venv,dist,data}/**" } },
+  "functions": { "api/index.py": { "maxDuration": 60 } },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }
