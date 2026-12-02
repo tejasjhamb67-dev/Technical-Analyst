@@ -17,7 +17,7 @@ os.environ.setdefault("CACHE_DIR", "/tmp/ta-cache")
 os.environ.setdefault("REPORTS_DIR", "/tmp/ta-reports")
 
 try:
-    from fastapi import FastAPI, Query  # noqa: E402
+    from fastapi import FastAPI, Query, Request  # noqa: E402
     from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
     from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
 
@@ -28,7 +28,7 @@ try:
 except Exception:  # surface start-up failures at /api/health instead of an opaque 500
     import traceback
 
-    from fastapi import FastAPI, Query  # noqa: E402
+    from fastapi import FastAPI, Query, Request  # noqa: E402
     from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
 
     IMPORT_ERROR = traceback.format_exc()
@@ -106,3 +106,36 @@ def brief(symbol: str = Query(..., min_length=1), horizon: str | None = None, ca
     lines.append(f"NEXT RESULTS {a.get('next_results_date')}")
     lines.append("SOURCES " + "; ".join(f"{k}: {v}" for k, v in a["sources"].items()))
     return "\n".join(lines)
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def fallback(full_path: str, request: Request):
+    """Anything unmatched: API-looking paths report what the server saw (debugging the host's routing); everything
+    else gets the page, so /?s=TCS and /TCS-style links both work."""
+    if "api/" in full_path:
+        return JSONResponse(status_code=404, content={"error": "unknown endpoint", "seen_path": request.url.path,
+                                                      "root_path": request.scope.get("root_path")})
+    return HTMLResponse(PAGE)
+
+
+class _StripPrefix:
+    """Hosts can hand the app a rewritten or prefixed path (e.g. /api/index/api/health). Normalise to the part from
+    `/api/` onward, and map the bare function path to `/`."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") in ("http", "websocket"):
+            path = scope.get("path", "/")
+            i = path.find("/api/", 1)
+            if path.rstrip("/") in ("/api/index", "/api/index.py"):
+                path = "/"
+            elif i > 0:
+                path = path[i:]
+            scope = {**scope, "path": path, "raw_path": path.encode()}
+        await self.inner(scope, receive, send)
+
+
+asgi_app = app
+app = _StripPrefix(asgi_app)  # noqa: F811  (Vercel serves the module-level `app`)
