@@ -28,12 +28,12 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 8. Backtester + Indian cost model + walk-forward
   - Status: done. `engine/backtest.py`: event-driven replay of the plan (T1/T2/T3, stop, targets, trail, time and thesis stops), Indian cost model, metrics, R distribution, walk-forward with an overfitting warning, and pooled setup stats. 10 years of daily data takes about 1 s. 174 tests pass.
   - Next step: —
-- [ ] 9. FastAPI REST + WebSocket streaming + live candle builder; Upstox V3 + OAuth; Kite (optional); AV / Twelve Data fallbacks with budgets
-  - Status: not started
+- [x] 9. FastAPI REST + WebSocket streaming + live candle builder; Upstox V3 + OAuth; Kite (optional); AV / Twelve Data fallbacks with budgets
+  - Status: done. `backend/main.py` (REST: search, resolve, quote, history, indicators, analysis+plan, plan recalculation and tracker, backtest, drawings, news, status; `/auth/upstox`, `/auth/kite`; `/ws/stream/{symbol}`), `backend/services/workspace.py`, `backend/live/{candles,hub}.py`, `backend/store.py` (DuckDB) and the Upstox/Kite/Alpha Vantage/Twelve Data providers with budgets. 198 tests pass.
   - Next step: —
 - [ ] 10. Frontend workspace (Section 8)
   - Status: not started
-  - Next step: —
+  - Next step: React workspace on the API: top bar + search, Lightweight Charts v5 main chart with overlays from `analysis.overlays`, indicator panes from `/api/indicators`, drawing tools persisted via `/api/drawings`, right-panel tabs, watchlist and multi-chart, WebSocket live updates.
 - [ ] 11. MCP server + `.mcp.json`
   - Status: not started
   - Next step: —
