@@ -11,6 +11,7 @@ from functools import lru_cache
 
 import pandas as pd
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from backend.services.workspace import Workspace
 
@@ -20,6 +21,9 @@ mcp = FastMCP("technical-analysis", instructions=(
     "(trend, levels, patterns, indicators, relative strength, regime, India data) with a −100…+100 composite score, a staggered "
     "investment plan, backtests net of Indian costs, chart links and Word/HTML reports. Every result carries its data source and "
     "timestamp. Analysis only: this server cannot place orders."))
+
+# Read-only tools: lets Claude apps and live pages poll them without a confirm per call.
+RO = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
 
 PERIODS = {"1mo": 21, "3mo": 63, "6mo": 126, "1y": 252, "2y": 504, "5y": 1260, "10y": 2520, "max": None}
 
@@ -33,20 +37,20 @@ def _json(obj) -> dict:
     return json.loads(obj.model_dump_json()) if hasattr(obj, "model_dump_json") else obj
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def resolve_symbol(query: str) -> dict:
     """Resolve free text (e.g. "reliance", "RELIANCE", "500325", "AAPL", "^NSEI") to a canonical instrument with
     exchange, currency, sector, benchmark and sector index."""
     return _json(workspace().resolve(query))
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def get_quote(symbol: str) -> dict:
     """Live or latest quote with its source, timestamp and whether it is delayed."""
     return _json(workspace().quote(symbol))
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def get_history(symbol: str, interval: str = "1d", period: str = "1y") -> dict:
     """OHLCV candles. interval: 1m,5m,15m,30m,1h,1d,1wk,1mo. period: 1mo,3mo,6mo,1y,2y,5y,10y,max (counted in bars of
     the interval)."""
@@ -126,7 +130,7 @@ def compact(a, p) -> dict:
     return out
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def analyze_stock(symbol: str, horizon: str | None = None, capital: float | None = None, risk_pct: float | None = None,
                   detail: bool = False) -> dict:
     """Full analysis + composite score + investment plan. horizon: Swing | Positional | Long-term (inferred when omitted);
@@ -144,7 +148,7 @@ def analyze_stock(symbol: str, horizon: str | None = None, capital: float | None
     return d
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def get_levels(symbol: str) -> dict:
     """Top 3 support and resistance zones with their contributing tools, score and distance in % and ATRs."""
     a, _ = workspace().analyze(symbol)
@@ -155,7 +159,7 @@ def get_levels(symbol: str) -> dict:
             "support": [strip(z) for z in a.levels.support], "resistance": [strip(z) for z in a.levels.resistance], "fibonacci": fib}
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def get_patterns(symbol: str) -> dict:
     """Active chart patterns (with Bulkowski reliability), candlestick signals at levels and divergences."""
     a, _ = workspace().analyze(symbol)
@@ -163,7 +167,7 @@ def get_patterns(symbol: str) -> dict:
             "candles": [_json(c) for c in a.candles], "divergences": [_json(v) for v in a.divergences]}
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def backtest_setup(symbol: str, years: int = 10) -> dict:
     """Backtest the plan's setup on the stock's history net of Indian costs, with walk-forward validation. Returns the
     metrics and setup statistics (trade list and curves omitted)."""
@@ -179,7 +183,7 @@ def backtest_setup(symbol: str, years: int = 10) -> dict:
                                          for w in wf.get("windows", [])]}}
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def open_chart(symbol: str, interval: str = "1d") -> dict:
     """Local URL of the chart workspace for the symbol (the app must be running: `make dev`)."""
     ws = workspace()
@@ -189,11 +193,58 @@ def open_chart(symbol: str, interval: str = "1d") -> dict:
             "note": "requires the app to be running (make dev)"}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True))
 def export_report(symbol: str, format: str = "docx") -> dict:
     """Generate the analysis report (format: docx or html) and return its file path."""
     path = workspace().report(symbol, format)
     return {"symbol": symbol, "format": format, "path": str(path.resolve())}
+
+
+@mcp.tool(annotations=RO)
+def live_snapshot(symbol: str, interval: str = "5m", bars: int = 180, horizon: str | None = None, capital: float | None = None,
+                  risk_pct: float | None = None) -> dict:
+    """Everything a live dashboard needs in one call, sized for polling every ~30 s: the latest quote, the last `bars`
+    candles of `interval` (1m,5m,15m,30m,1h,1d,1wk,1mo), market status, and the compact analysis + plan (the analysis is
+    cached for 60 s, so polling is cheap)."""
+    from datetime import UTC, datetime
+
+    ws = workspace()
+    inst = ws.resolve(symbol)
+    bars = max(20, min(int(bars), 500))
+    out: dict = {"symbol": inst.symbol, "name": inst.name, "exchange": inst.exchange, "currency": inst.currency,
+                 "timezone": inst.timezone, "market": ws.market_status(inst), "interval": interval,
+                 "generated_at": datetime.now(UTC).isoformat(), "errors": {}}
+    try:
+        out["quote"] = _json(ws.quote(inst.symbol))
+    except Exception as e:  # each section degrades on its own
+        out["quote"], out["errors"]["quote"] = None, str(e)
+    try:
+        h = ws.history(inst.symbol, interval)
+        df = h.df.iloc[-bars:]
+        out["candles"] = [[int(pd.Timestamp(t).timestamp()), round(r.open, 4), round(r.high, 4), round(r.low, 4), round(r.close, 4),
+                           float(r.volume)] for t, r in zip(df.index, df.itertuples(index=False), strict=True)]
+        out["candles_source"] = {"source": h.source, "as_of": h.as_of.isoformat(), "delayed": h.delayed, "adjusted": h.adjusted}
+    except Exception as e:
+        out["candles"], out["errors"]["candles"] = [], str(e)
+    try:
+        p, a = ws.plan(inst.symbol, capital, risk_pct, horizon)
+        c = compact(a, p)
+        out["analysis"] = {k: c[k] for k in ("price", "prev_close", "change_pct", "bar_time", "as_of", "source", "delayed", "atr", "score",
+                                             "structure", "levels", "patterns", "candle_signals", "divergences", "relative_strength",
+                                             "regime", "india", "next_results_date", "sources", "warnings")}
+        pl = c["plan"]
+        out["analysis"]["plan"] = {k: pl.get(k) for k in ("status", "horizon", "bias", "no_trade_reasons", "stop", "reward_risk_t1",
+                                                          "time_stop", "thesis_stop", "notes")}
+        out["analysis"]["plan"]["entries"] = [{k: e[k] for k in ("name", "weight", "zone_low", "zone_high", "quantity", "condition", "order_type")}
+                                              for e in pl.get("entries", [])]
+        out["analysis"]["plan"]["exits"] = [{k: x[k] for k in ("name", "weight", "price", "rule")} for x in pl.get("exits", [])]
+        out["analysis"]["plan"]["sizing"] = {k: (pl.get("sizing") or {}).get(k) for k in ("shares", "risk_amount", "deployed", "deployed_pct")} \
+            if pl.get("sizing") else None
+        out["analysis"]["plan"]["scenarios"] = [{k: s[k] for k in ("name", "probability", "sample_size", "trigger", "trigger_level", "targets")}
+                                                for s in pl.get("scenarios", [])]
+    except Exception as e:
+        out["analysis"], out["errors"]["analysis"] = None, str(e)
+    return out
 
 
 def main() -> None:

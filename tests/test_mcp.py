@@ -28,7 +28,7 @@ def call(name: str, **args):
 
 def test_tools_registered():
     names = {t.name for t in asyncio.run(srv.mcp.list_tools())}
-    assert names == {"resolve_symbol", "get_quote", "get_history", "analyze_stock", "get_levels", "get_patterns", "backtest_setup",
+    assert names == {"live_snapshot", "resolve_symbol", "get_quote", "get_history", "analyze_stock", "get_levels", "get_patterns", "backtest_setup",
                      "open_chart", "export_report"}
     assert not any("order" in n for n in names)
 
@@ -76,3 +76,13 @@ def test_stdio_handshake():
             return [t.name for t in (await s.list_tools()).tools]
 
     assert "analyze_stock" in asyncio.run(asyncio.wait_for(go(), 60))
+
+
+def test_live_snapshot_and_annotations():
+    snap = call("live_snapshot", symbol="reliance", interval="5m", bars=120)
+    assert snap["symbol"] == "RELIANCE.NS" and len(snap["candles"]) == 120 and snap["quote"]["price"] > 0
+    assert snap["analysis"]["score"]["verdict"] and snap["analysis"]["plan"]["status"] in ("trade", "no trade")
+    assert not snap["errors"] and len(json.dumps(snap)) < 40_000
+    tools = {t.name: t for t in asyncio.run(srv.mcp.list_tools())}
+    assert tools["live_snapshot"].annotations.readOnlyHint is True
+    assert tools["export_report"].annotations.readOnlyHint is False

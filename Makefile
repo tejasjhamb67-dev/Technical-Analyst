@@ -3,7 +3,7 @@ VENV ?= .venv
 PY := $(VENV)/bin/python
 UV := $(shell command -v uv 2>/dev/null)
 
-.PHONY: setup setup-py setup-ui dev api ui test test-live lint fmt clean e2e mcp fixtures
+.PHONY: setup setup-py setup-ui dev api ui test test-live lint fmt clean e2e mcp fixtures claude-desktop skill-zip
 
 setup: setup-py setup-ui
 
@@ -50,6 +50,12 @@ e2e:  ## Playwright smoke test + screenshots on recorded data (no network)
 
 mcp:  ## run the MCP server on stdio (normally started by Claude via .mcp.json)
 	$(PY) -m mcp_server.server
+
+claude-desktop:  ## register the MCP server in the Claude desktop app (then restart the app)
+	$(PY) scripts/install_claude_desktop.py
+
+skill-zip:  ## package the /technicals skill for upload in Claude (Settings → Capabilities → Skills)
+	mkdir -p dist && cd claude-skill && rm -f ../dist/technicals-skill.zip && zip -qr ../dist/technicals-skill.zip technicals && echo "dist/technicals-skill.zip"
 
 fixtures:  ## re-record offline test fixtures (network; never calls Alpha Vantage)
 	$(PY) scripts/record_fixtures.py
