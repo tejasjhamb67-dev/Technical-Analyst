@@ -16,17 +16,30 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("CACHE_DIR", "/tmp/ta-cache")
 os.environ.setdefault("REPORTS_DIR", "/tmp/ta-reports")
 
-from fastapi import FastAPI, Query  # noqa: E402
-from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
+try:
+    from fastapi import FastAPI, Query  # noqa: E402
+    from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+    from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
 
-from backend.data.providers.yfinance_provider import YFinanceProvider  # noqa: E402
-from backend.services.snapshot import live_snapshot  # noqa: E402
-from backend.services.workspace import Workspace  # noqa: E402
+    from backend.data.providers.yfinance_provider import YFinanceProvider  # noqa: E402
+    from backend.services.snapshot import live_snapshot  # noqa: E402
+    from backend.services.workspace import Workspace  # noqa: E402
+    IMPORT_ERROR = None
+except Exception:  # surface start-up failures at /api/health instead of an opaque 500
+    import traceback
+
+    from fastapi import FastAPI, Query  # noqa: E402
+    from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse  # noqa: E402
+
+    IMPORT_ERROR = traceback.format_exc()
 
 app = FastAPI(title="Live Technicals")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
-PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+if IMPORT_ERROR is None:
+    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+try:
+    PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+except OSError as e:
+    PAGE = f"<p>page file missing: {e}</p>"
 
 
 @lru_cache
@@ -41,7 +54,7 @@ def page() -> str:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok"}
+    return {"status": "ok" if IMPORT_ERROR is None else "error", "python": sys.version, "import_error": IMPORT_ERROR}
 
 
 @app.get("/api/snapshot")
