@@ -187,3 +187,6 @@ Format: decision — alternatives — reason.
   - Read tools carry `readOnlyHint` so the app can poll them without asking for confirmation each time.
   - Host servers only answer inside the Claude app for the page's owner, so a browser tab shows setup steps. Web and mobile would need the server hosted as a remote connector (not done: it needs a hosting account).
 - **`make claude-desktop`** writes the server entry into `claude_desktop_config.json` (macOS, Windows, Linux), backing up the old file. **`make skill-zip`** packages `claude-skill/technicals/SKILL.md` for upload as a Claude skill.
+- **Hosted web app on Vercel** (`api/index.py` + `web/index.html`), because the user has no Claude desktop app. `/?s=RELIANCE` shows the live page, which re-polls `/api/snapshot` every 30 s. `/api/brief` returns a plain-text summary that the claude.ai `technicals` skill fetches.
+  - Core dependencies are slimmed to what the web app needs. `uvicorn[standard]`, pyarrow, matplotlib, python-docx, the Upstox SDK, websockets and mcp moved to the `full` extra, which `make setup` installs.
+  - On Vercel the price cache is in memory and files go to `/tmp`. Compact/snapshot logic moved to `backend/services/snapshot.py`, shared by MCP and the web app. NSE bhavcopies are fetched in parallel.

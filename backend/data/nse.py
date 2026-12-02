@@ -148,9 +148,13 @@ class NSEArchives:
 
     def delivery_history(self, symbol: str, end: date, days: int = 30) -> pd.DataFrame | None:
         """Daily delivery % for an NSE symbol (EQ series) over the last `days` trading days up to `end`."""
+        from concurrent.futures import ThreadPoolExecutor
+
         rows = []
-        for d in self.trading_days(end, days):
-            b = self.bhavcopy(d)
+        days_ = self.trading_days(end, days)
+        with ThreadPoolExecutor(max_workers=8) as pool:  # ~30 small files: fetch in parallel
+            copies = list(pool.map(self.bhavcopy, days_))
+        for b in copies:
             if b is None:
                 continue
             r = b[(b["SYMBOL"] == symbol) & (b["SERIES"] == "EQ")]

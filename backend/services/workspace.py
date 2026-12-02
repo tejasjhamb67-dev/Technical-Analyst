@@ -118,9 +118,13 @@ class Workspace:
             return None
         path = Path(self.settings.cache_dir) / f"universe_{day}.parquet"
         try:
+            wide = None
             if path.exists():
-                wide = pd.read_parquet(path)
-            else:
+                try:
+                    wide = pd.read_parquet(path)
+                except Exception:
+                    wide = None
+            if wide is None:
                 import yfinance as yf
 
                 raw = yf.download(nifty50(), period="2y", interval="1d", auto_adjust=True, group_by="ticker", threads=True, progress=False)
@@ -131,8 +135,11 @@ class Workspace:
                         sub.columns = [c.lower() for c in sub.columns]
                         frames[sym] = sub[["open", "high", "low", "close", "volume"]]
                 wide = pd.concat(frames, axis=1)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                wide.to_parquet(path)
+                try:  # the cache is optional (pyarrow is not installed on the hosted web app)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    wide.to_parquet(path)
+                except Exception as e:
+                    log.info("universe cache not written: %s", e)
             uni = {}
             for sym in wide.columns.get_level_values(0).unique():
                 df = wide[sym].dropna()

@@ -1,0 +1,9 @@
+tests/
+frontend/
+docs/
+dist/
+data/
+.venv/
+node_modules/
+claude-skill/
+scripts/

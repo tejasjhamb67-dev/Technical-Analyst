@@ -9,7 +9,7 @@ setup: setup-py setup-ui
 
 setup-py:
 	@if [ ! -d $(VENV) ]; then $(if $(UV),uv venv $(VENV),python3 -m venv $(VENV)); fi
-	$(if $(UV),uv pip install --python $(PY) -e ".[dev]",$(PY) -m pip install -e ".[dev]")
+	$(if $(UV),uv pip install --python $(PY) -e ".[dev,full]",$(PY) -m pip install -e ".[dev,full]")
 
 setup-ui:
 	cd frontend && npm install --no-audit --no-fund
