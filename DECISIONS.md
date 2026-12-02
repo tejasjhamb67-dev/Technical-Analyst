@@ -152,3 +152,10 @@ Format: decision — alternatives — reason.
   - The annotated chart snapshot is rendered server-side with matplotlib (candles, SMA50/200, top zones within the plotted range, active patterns, plan stop/entries/targets), so reports need no browser.
   - A 10-year backtest (without walk-forward, to keep it fast) is included when it runs.
   - Reports are written to `reports/` (git-ignored; `REPORTS_DIR`) and served by `GET /api/report/{symbol}?format=docx|html`.
+
+## Milestone 13
+- **The price-band small cap is A2ZINFRA.NS** (5% band in NSE `sec_list`). SUZLON, which the earlier fixtures used, is now in F&O and has no fixed band.
+- **Price bands use the exchange's as-traded previous close** from the NSE bhavcopy, not Yahoo's adjusted close. The end-to-end run caught Yahoo's previous close for A2ZINFRA being ~5% off, which made a 5%-band stock look up 10%. With the bhavcopy close, the stock sits exactly at its upper circuit. A price outside the computed band is flagged with a note rather than shown as a negative distance.
+- **"Active" patterns** in the analysis are those completing in the last 150 bars that are still forming or broke out in the last 60 bars. Older confirmed breakouts are history, and drawing them all cluttered small-cap charts (found in the A2ZINFRA screenshot).
+- **CI runs the Playwright smoke test** (RELIANCE.NS, AAPL) against the fixture server with a bundled Chromium. `playwright@1.63.0` is pinned as a frontend dev dependency to match the cloud sandbox's preinstalled version; locally the script uses `$CHROME_PATH`.
+- **Acceptance timings** on recorded data in the sandbox: chart visible in 0.4–0.65 s for each symbol (SPEC: 3 s cached / 10 s cold), no console errors, 10-year backtest ≈1 s (SPEC: < 20 s).

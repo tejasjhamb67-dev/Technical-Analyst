@@ -65,7 +65,7 @@ export default function ContextTab({ a }: { a: Analysis }) {
         <Section title="India data">
           <KV rows={[
             ['Delivery %', ind.delivery ? `${fmt(ind.delivery.latest_pct, 1)}% (20d avg ${fmt(ind.delivery.avg_20d, 1)}%, ${ind.delivery.trend})` : 'unavailable'],
-            ['Price band', ind.band ? `${ind.band.category}${ind.band.upper ? ` · ${fmt(ind.band.lower)}–${fmt(ind.band.upper)}` : ''}${ind.band.near_circuit ? ' · near circuit' : ''}` : 'unavailable'],
+            ['Price band', ind.band ? `${ind.band.category}${ind.band.upper ? ` · ${fmt(ind.band.lower)}–${fmt(ind.band.upper)} (ref close ${fmt(ind.band.reference_close)})` : ''}${ind.band.near_circuit ? ' · near circuit' : ''}${ind.band.note ? ' · ⚠ ' + ind.band.note : ''}` : 'unavailable'],
             ['OI / price', ind.fno ? `${ind.fno.quadrant} (OI ${pct(ind.fno.oi_change_pct, 1)}, fut ${fmt(ind.fno.future_change)})` : '—'],
             ['PCR (near expiry)', ind.fno ? `${fmt(ind.fno.pcr_oi)} · all ${fmt(ind.fno.pcr_oi_all)}` : '—'],
             ['Max call / put OI', ind.fno ? `${fmt(ind.fno.max_call_oi_strike, 0)} / ${fmt(ind.fno.max_put_oi_strike, 0)} (exp ${ind.fno.options_expiry})` : '—'],

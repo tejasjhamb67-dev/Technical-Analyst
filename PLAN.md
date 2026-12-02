@@ -45,8 +45,8 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 12. DOCX/HTML report export
   - Status: done. `backend/report.py` builds a cover, verdict and breakdown, matplotlib chart snapshot, levels, patterns, plan, scenarios, backtest, and sources with timestamps. Served by `/api/report/{symbol}`; the UI has .docx and HTML buttons.
   - Next step: —
-- [ ] 13. End-to-end on recorded data + Playwright screenshots
-  - Status: not started
+- [x] 13. End-to-end on recorded data + Playwright screenshots
+  - Status: done. `make e2e` serves the API and UI on recorded data and runs Playwright on RELIANCE.NS, INFY.NS, A2ZINFRA.NS (5% price band), ^NSEI and AAPL: charts render in about 0.5 s with no console errors. Screenshots are in `docs/screenshots/`. Fixed during the run: price bands now use the NSE bhavcopy close, active patterns are limited to recent ones, the time-scale bug from milestone 10 was caught. CI now runs the smoke test too.
   - Next step: —
 - [ ] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
   - Status: not started

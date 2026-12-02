@@ -21,7 +21,7 @@ from backend.data.providers.yfinance_provider import default_fetch, default_sear
 
 OUT = ROOT / "tests" / "fixtures" / "yf"
 
-DAILY = ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "SUZLON.NS", "RELIANCE.BO", "^NSEI", "^INDIAVIX",
+DAILY = ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "SUZLON.NS", "A2ZINFRA.NS", "RELIANCE.BO", "^NSEI", "^INDIAVIX",
          "^NSEBANK", "^CNXIT", "^CNXENERGY", "^BSESN", "USDINR=X", "BZ=F", "AAPL", "^GSPC", "XLK"]
 INTRADAY = {"RELIANCE.NS": ["5m", "1m"], "^NSEI": ["5m"], "AAPL": ["5m"]}
 SEARCH = ["reliance", "infosys"]

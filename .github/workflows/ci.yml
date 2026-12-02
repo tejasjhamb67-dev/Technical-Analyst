@@ -25,3 +25,9 @@ jobs:
         run: make test
       - name: Build frontend
         run: cd frontend && npm run build
+      - name: Playwright end-to-end smoke (recorded data)
+        run: |
+          cd frontend && npx playwright install --with-deps chromium && cd ..
+          mkdir -p .cache /tmp/shots
+          .venv/bin/python -m tests.e2e.fixture_server 8765 & sleep 8
+          PW_BUNDLED=1 node tests/e2e/smoke.mjs http://127.0.0.1:8765 /tmp/shots RELIANCE.NS AAPL

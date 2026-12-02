@@ -45,7 +45,7 @@ fmt:
 e2e:  ## Playwright smoke test + screenshots on recorded data (no network)
 	cd frontend && npm run build
 	@$(PY) -m tests.e2e.fixture_server 8765 & echo $$! > .cache/e2e.pid; sleep 6; \
-	node tests/e2e/smoke.mjs http://127.0.0.1:8765 docs/screenshots RELIANCE.NS INFY.NS SUZLON.NS ^NSEI AAPL; rc=$$?; \
+	node tests/e2e/smoke.mjs http://127.0.0.1:8765 docs/screenshots RELIANCE.NS INFY.NS A2ZINFRA.NS ^NSEI AAPL; rc=$$?; \
 	kill `cat .cache/e2e.pid`; exit $$rc
 
 mcp:  ## run the MCP server on stdio (normally started by Claude via .mcp.json)

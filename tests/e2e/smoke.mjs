@@ -1,8 +1,9 @@
 // Playwright smoke test + screenshots against the fixture server.
 // Usage: node tests/e2e/smoke.mjs [baseUrl] [outDir] [symbols...]
 import { createRequire } from 'module'
-const require = createRequire(import.meta.url)
-const { chromium } = require('playwright')
+// resolve playwright from frontend/node_modules (CI) or the global install (cloud sandbox)
+let chromium
+try { ({ chromium } = createRequire(new URL('../../frontend/package.json', import.meta.url))('playwright')) } catch { ({ chromium } = createRequire(import.meta.url)('playwright')) }
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8765'
 const out = process.argv[3] ?? 'docs/screenshots'
