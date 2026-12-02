@@ -1,5 +1,7 @@
 # PLAN.md — build progress
 
+**Status: all 14 milestones complete.** `make test` passes 207 offline tests plus 10 Vitest tests; `make e2e` passes on 5 symbols.
+
 Each session resumes at the first unchecked milestone (SPEC Section 10).
 
 ## Milestones
@@ -48,9 +50,9 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 13. End-to-end on recorded data + Playwright screenshots
   - Status: done. `make e2e` serves the API and UI on recorded data and runs Playwright on RELIANCE.NS, INFY.NS, A2ZINFRA.NS (5% price band), ^NSEI and AAPL: charts render in about 0.5 s with no console errors. Screenshots are in `docs/screenshots/`. Fixed during the run: price bands now use the NSE bhavcopy close, active patterns are limited to recent ones, the time-scale bug from milestone 10 was caught. CI now runs the smoke test too.
   - Next step: —
-- [ ] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
-  - Status: not started
-  - Next step: —
+- [x] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
+  - Status: done.
+  - Next step: none; all milestones are complete. Possible follow-ups: verify the Bulkowski figures and cost rates online, Nifty 500 breadth, KiteTicker streaming, and an MCP SDK v2 migration.
 
 ## Environment issues
 
