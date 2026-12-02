@@ -7,11 +7,11 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 1. Scaffold: repo layout, Makefile, `.env.example`, config files, `.devcontainer/`, CI, `scripts/session_start.sh`
   - Status: done. Lint, pytest, vitest and `vite build` pass locally.
   - Next step: —
-- [ ] 2. Data layer: yfinance provider, cache, symbol resolver, market calendar, recorded fixtures (RELIANCE.NS, TCS.NS, HDFCBANK.NS, ^NSEI, ^INDIAVIX, AAPL)
-  - Status: in progress
+- [x] 2. Data layer: yfinance provider, cache, symbol resolver, market calendar, recorded fixtures (RELIANCE.NS, TCS.NS, HDFCBANK.NS, ^NSEI, ^INDIAVIX, AAPL)
+  - Status: done. yfinance provider (throttle, retry, parquet cache), resolver, XNSE/NYSE calendar, resampling and router. Real fixtures for 17 daily series plus RELIANCE/^NSEI/AAPL intraday are in `tests/fixtures/yf/` (re-record with `python scripts/record_fixtures.py`). 36 tests pass.
   - Next step: —
 - [ ] 3. Indicators + tests cross-checked against `ta`
-  - Status: not started
+  - Status: in progress
   - Next step: —
 - [ ] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
   - Status: not started
@@ -48,6 +48,8 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
   - Next step: —
 
 ## Environment issues
+
+- Yahoo's BSE daily history is broken for `RELIANCE.BO` (it returns 1–3 rows for any range) and `500325.BO` returns nothing. The fixture is kept as a degraded-data case. BSE history should fall back to Upstox (milestone 9) or to the NSE series of the same ISIN.
 
 - The session started on the Default environment, which blocked Yahoo Finance. The session moved to a personal `technical-analysis` environment that allows the SPEC hosts as exact names, because wildcards such as `*.yahoo.com` are not accepted.
 - Chrome is at `/usr/bin/google-chrome` (`$CHROME_PATH`). Playwright's own Chromium is at `/opt/pw-browsers/chromium`.
