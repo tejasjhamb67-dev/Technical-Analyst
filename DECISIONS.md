@@ -76,3 +76,26 @@ Format: decision — alternatives — reason.
 - **F&O OI quadrant** uses the near-month future's price change and the total futures OI change across expiries. PCR = put OI / call OI for the nearest option expiry (the all-expiries PCR is also reported).
 - **Price band:** a symbol missing from `sec_list` but in F&O has no fixed band (NSE uses dynamic bands). "Near circuit" means within 1% of either band limit.
 - **Results reaction** measures from the close before the announcement to the close of the first session that could react: the same day for pre-market or intraday releases, the next session for releases after the exchange close. Results dates come from Yahoo (`get_earnings_dates`), because the NSE event calendar API is blocked here.
+
+## Milestone 7
+- **Plans are long-only.** Indian cash/delivery equity cannot be held short overnight. A score below +20 returns "no trade" with the level that would change it, plus bull/base/bear scenarios.
+- **Graded sub-scores** (`engine/score.py`). `lerp(x, lo, hi)` maps the SPEC thresholds linearly onto −1…+1.
+  - Primary trend = 0.4×weekly structure + 0.3×(close vs 40-week MA, ±10%) + 0.3×(MA slope over 10 weeks, ±5%).
+  - Intermediate = 0.6×MA stack (price/20/50/200) + 0.4×DI sign × ADX strength (0 at ADX 15, full at 25).
+  - Momentum = mean of RSI regime (20-bar range held within 40–80 or 20–60), MACD sign and histogram direction, and 12-1 ROC (±20%).
+  - RS = mean of RS-line 52-week position or new high/low, universe quintile and Mansfield (±10).
+  - Volume = mean of OBV confirmation, CMF (±0.1) and delivery trend.
+  - Pattern & level: a confirmed bullish or bearish pattern counts ±1 (forming ±0.3), plus up to ±0.7 for being within 1 ATR of the strongest support or resistance.
+  - Regime = mean of index vs 200-DMA (±1 / ±0.5) and breadth (30–60%).
+- **Confidence:** starts at High when weekly and daily agree and ≥3 families align; Medium when only one of the two holds; Low otherwise. It drops a grade each for ADX < 20, conflicting timeframes, an event in the window, and degraded or delayed data. Without a live feed, data is always "delayed", so confidence is capped at Medium. Missing FII/DII flows alone do not count as degraded.
+- **Entries:**
+  - T1 is a confirmed bullish candle at support (when price is within 1 ATR of support), or else a breakout: a forming bullish pattern's breakout level, or else the nearest resistance within 3 ATR.
+  - T2 zone: from the highest of (first support below T1, Fib 50% of an up leg, T1 − 1.5 ATR) up to the breakout level.
+  - T3 estimate: the larger of T1 + 1.5 ATR and the last swing high above T1. It is updated after entry.
+- **Stop:** the wider of structural (support zone low − 0.25/0.35/0.5 ATR) and volatility (2/2.5/3 ATR) for Swing/Positional/Long-term, and always below every entry zone.
+- **Sizing:** N = budget / Σ wᵢ(entryᵢ − stop), and each tranche quantity is floored, so total risk ≤ capital × r. N is also capped so that filling every tranche at the top of its zone stays ≤ capital (no leverage).
+- **Gap-risk size:** the 95th percentile of adverse overnight gaps over the last 750 sessions.
+- **Expected holding periods** for the time stop: Swing 10, Positional 40, Long-term 120 sessions.
+- **Scenario probabilities** come from `SetupStats` (backtest hit rate, stop rate, sample size). Until the backtest runs they show "pending backtest".
+- **F&O expiry:** taken from the F&O bhavcopy when available, else the last Tuesday of the month (NSE's monthly expiry day since September 2025). Nifty rebalancing dates are approximate (end of March/September).
+- **Sector ETFs** (XLK, XLF, …) are added to the resolver seed list as US sector benchmarks.

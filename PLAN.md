@@ -22,9 +22,9 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 6. Relative strength, regime, India extras (with fixtures), seasonality
   - Status: done. `engine/{relative_strength,regime,india,seasonality}.py` and `backend/data/nse.py` (NSE archive client). Fixtures: 31 days of bhavcopy, 2 F&O bhavcopies, price bands, earnings dates and 3 years of Nifty 50 constituents. 151 tests pass.
   - Next step: —
-- [ ] 7. Scoring + plan generator + property tests
-  - Status: not started
-  - Next step: write an `engine/analysis.py` orchestrator that runs every module on daily + weekly data, then `engine/score.py` (weights from `config/scoring.yaml`) and `engine/plan.py` with property tests (risk ≤ r, stop beyond entry, tranches sum to 100%).
+- [x] 7. Scoring + plan generator + property tests
+  - Status: done. `engine/analysis.py` (orchestrator, about 1 s per stock), `engine/score.py` (graded components with full breakdown and confidence), and `engine/plan.py` (entries, stop, sizing, exits, scenarios, cone, calendar, live tracker). Hypothesis property tests cover 300 plans. 165 tests pass.
+  - Next step: —
 - [ ] 8. Backtester + Indian cost model + walk-forward
   - Status: not started
   - Next step: —

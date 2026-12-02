@@ -616,5 +616,52 @@
    "sector": "Financial Services",
    "sector_index": "XLF"
   }
+ ],
+ "us_etfs": [
+  {
+   "symbol": "XLK",
+   "name": "Technology Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLF",
+   "name": "Financial Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLY",
+   "name": "Consumer Discretionary Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLC",
+   "name": "Communication Services Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLV",
+   "name": "Health Care Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLE",
+   "name": "Energy Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLI",
+   "name": "Industrial Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "XLP",
+   "name": "Consumer Staples Select Sector SPDR",
+   "exchange": "NYSEARCA"
+  },
+  {
+   "symbol": "SPY",
+   "name": "SPDR S&P 500 ETF",
+   "exchange": "NYSEARCA"
+  }
  ]
 }
