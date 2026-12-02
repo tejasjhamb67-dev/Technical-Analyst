@@ -102,7 +102,7 @@ The server has nine tools: `resolve_symbol`, `get_quote`, `get_history`, `analyz
 
 ```
 backend/      FastAPI app (main.py), data layer (data/: providers, router, resolver, calendar, NSE archives),
-              live streaming (live/), workspace service, DuckDB store, report export
+              live streaming (live/), workspace service, SQLite store, report export
 engine/       pure analysis: indicators, structure, levels, trendlines, fibonacci, candles, divergence, patterns,
               relative strength, regime, india, seasonality, score, plan, backtest, analysis orchestrator
 mcp_server/   MCP server (FastMCP, stdio)

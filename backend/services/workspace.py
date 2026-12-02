@@ -63,7 +63,7 @@ class Workspace:
         providers = extra_providers if extra_providers is not None else [self.upstox, self.kite, self.yf, self.av, self.td]
         self.router = DataRouter(providers)
         self.nse = nse or NSEArchives(cache_dir=cache)
-        self.store = store or Store(cache / "ta.duckdb")
+        self.store = store or Store(cache / "ta.sqlite")
         self.today = today
         self._lock = threading.Lock()
         self._analysis_cache: dict[tuple, tuple[float, Analysis, dict]] = {}
