@@ -33,3 +33,14 @@ Format: decision — alternatives — reason.
 - **Ichimoku** lines are computed unshifted. The chart shifts spans A/B forward 26 bars and the chikou back 26.
 - **Session VWAP** uses the typical price until the session has volume, because Yahoo's NSE opening 5m bar often reports 0 volume.
 - **12-1 month ROC** uses 252/21 trading days.
+
+## Milestone 4
+- **Overlay schema** (`engine/overlay.py`): one generic shape (line, hline, zone, marker, label, polyline, box, cone). It has a role (support/resistance/bull/bear/…) and an `explain` string, which powers the click-through "why was this detected".
+- **ZigZag** is an alternating state machine on highs and lows. A swing is confirmed when price reverses k×ATR(14), with ATR measured at the extreme bar. `confirmed_index` records when the swing became knowable, and a test checks there is no look-ahead.
+- **Trend classification** compares the last two swing highs and lows. Swings within 0.25×ATR count as equal, which gives a range.
+- **Fractals:** strictly above the n bars before and not below the n bars after, so the first bar of a flat top counts as the pivot.
+- **Dominant swing (Fibonacci anchor):** the largest leg by absolute move among legs ending in the last 250 bars, including the live leg from the last confirmed swing to the latest extreme.
+- **Level scoring:** base tool weights (`engine/levels.py: TOOL_WEIGHTS`, e.g. swing 2, ATH 2, SMA200/52w/HVN 1.5, pivots 0.75, round 0.5). Weekly candidates count ×1.5. The touch bonus is 1 + 0.15×min(touches, 8), where a touch is a separate approach within 0.25×ATR. Clustering is greedy and 1-D: a candidate joins a cluster while it is within 0.5×ATR of the cluster's lowest member. Zones are classified as support or resistance by their midpoint relative to the last close. Zones more than 25 ATR away are ignored.
+- **Classic pivots** are taken from the previous completed **month** for daily analysis.
+- **Candle confirmation:** the next bar closes beyond the signal bar's close in the signal's direction. Trend context means the prior close is below/above its SMA10 and below/above the close 5 bars earlier. Neutral signals (plain doji) are not reported at levels.
+- **Trendlines:** every pair of the last 15 pivots in the lookback is tried. A candidate needs ≥3 touches within 0.25×ATR and ≤1 close through the line between its anchors. Lines are ranked by touches − 2×violations, preferring recent ones. At most 2 per side are kept.

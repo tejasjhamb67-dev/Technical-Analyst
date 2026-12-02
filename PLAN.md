@@ -13,12 +13,12 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 3. Indicators + tests cross-checked against `ta`
   - Status: done. `engine/indicators.py` has every Section 4.6 indicator plus `IndicatorParams`/`compute_all`. Cross-checked against `ta` within 1e-6 on RELIANCE.NS and AAPL; `ta` bugs are documented in DECISIONS. 83 tests pass.
   - Next step: —
-- [ ] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
-  - Status: in progress
+- [x] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
+  - Status: done. Modules are `engine/{overlay,structure,levels,trendlines,fibonacci,candles,divergence}.py`, tested on synthetic data and on recorded RELIANCE, TCS, HDFCBANK, ^NSEI, AAPL and SUZLON. 111 tests pass.
   - Next step: —
 - [ ] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
   - Status: not started
-  - Next step: —
+  - Next step: write `engine/patterns.py` (a detector per pattern using swings and fractals from `engine/structure.py`) and `engine/data/bulkowski.json`.
 - [ ] 6. Relative strength, regime, India extras (with fixtures), seasonality
   - Status: not started
   - Next step: —
