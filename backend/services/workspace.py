@@ -109,10 +109,50 @@ class Workspace:
             log.info("optional series %s unavailable: %s", symbol, e)
             return None
 
+    def _bulk_universe(self, day: str) -> dict[str, pd.DataFrame] | None:
+        """One bulk yfinance download (2 years, adjusted) for all Nifty 50 names, cached on disk for the day. Used only with
+        the live yfinance provider; replay providers (tests) fall back to per-symbol history."""
+        from ..data.providers.yfinance_provider import default_fetch
+
+        if getattr(self.yf, "_fetch", None) is not default_fetch:
+            return None
+        path = Path(self.settings.cache_dir) / f"universe_{day}.parquet"
+        try:
+            if path.exists():
+                wide = pd.read_parquet(path)
+            else:
+                import yfinance as yf
+
+                raw = yf.download(nifty50(), period="2y", interval="1d", auto_adjust=True, group_by="ticker", threads=True, progress=False)
+                frames = {}
+                for sym in nifty50():
+                    if sym in raw.columns.get_level_values(0):
+                        sub = raw[sym].dropna(how="all")
+                        sub.columns = [c.lower() for c in sub.columns]
+                        frames[sym] = sub[["open", "high", "low", "close", "volume"]]
+                wide = pd.concat(frames, axis=1)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                wide.to_parquet(path)
+            uni = {}
+            for sym in wide.columns.get_level_values(0).unique():
+                df = wide[sym].dropna()
+                if len(df) >= 200:
+                    idx = pd.DatetimeIndex(df.index)
+                    df.index = idx.tz_localize("Asia/Kolkata").tz_convert("UTC") if idx.tz is None else idx.tz_convert("UTC")
+                    uni[sym] = df
+            return uni or None
+        except Exception as e:
+            log.info("bulk universe download failed, falling back to per-symbol: %s", e)
+            return None
+
     def universe(self) -> dict[str, pd.DataFrame]:
         day = str(self.today or date.today())
         if self._universe and self._universe[0] == day:
             return self._universe[1]
+        bulk = self._bulk_universe(day)
+        if bulk:
+            self._universe = (day, bulk)
+            return bulk
         uni = {}
         for s in nifty50():
             df = self._optional_daily(s)

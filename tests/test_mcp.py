@@ -45,6 +45,10 @@ def test_analyze_levels_patterns():
     a = call("analyze_stock", symbol="RELIANCE.NS", horizon="Positional", capital=500000, risk_pct=0.5)
     assert "overlays" not in a and -100 <= a["score"]["total"] <= 100 and a["plan"]["horizon"] == "Positional"
     assert a["sources"]["prices"].startswith("yfinance")
+    assert len(json.dumps(a)) < 25_000, "compact summary must stay small enough for a chat"
+    assert a["levels"]["support"] and len(a["score"]["components"]) == 7 and a["india"]["fno"]["quadrant"]
+    full = call("analyze_stock", symbol="RELIANCE.NS", detail=True)
+    assert "all_zones" in full["levels"]
     lv = call("get_levels", symbol="RELIANCE.NS")
     assert lv["support"] and lv["resistance"][0]["tools"]
     pt = call("get_patterns", symbol="RELIANCE.NS")
