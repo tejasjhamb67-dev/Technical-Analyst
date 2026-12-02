@@ -18,7 +18,9 @@ For any symbol you type (`reliance`, `500325`, `AAPL`, `^NSEI`) it:
 
 > **Analysis only.** The app never places, modifies or cancels orders. Nothing here is investment advice.
 
-![Workspace](docs/screenshots/RELIANCE_NS_workspace.png)
+![Markets home](docs/screenshots/web_markets_home.png)
+
+![Stock page](docs/screenshots/web_stock_overview.png)
 
 ## Quick start (local, under 10 steps)
 
@@ -61,7 +63,10 @@ Keys live only in `.env` (git-ignored) or Codespaces secrets, and are never logg
 
 ## Use it on the web (no install)
 
-- Live page: **https://technical-analyst.vercel.app/?s=RELIANCE** (any symbol). It refreshes every 30 s. The text summary is at `/?api=brief&symbol=TCS`.
+- **Markets home: https://technical-analyst.vercel.app** lists all 752 Nifty Total Market stocks in 25 sectors. Open a sector to see last price, change and volume (Yahoo, delayed), then click a stock.
+- **Search:** press **Ctrl K** (⌘K on Mac) or `/` and type a symbol or company name. Any Yahoo ticker works too (e.g. `AAPL`, `500325`).
+- **Stock page: `/?s=RELIANCE`** shows the chart with levels, verdict and score scale, plan, score breakdown, level ladder, scenarios, patterns and signals, and context. Every number shows its source and IST timestamp, and the page refreshes every 30 s.
+- The text summary is at `/?api=brief&symbol=TCS`. Run it locally with `make web`; `make e2e-web` takes screenshots on recorded data.
 - In claude.ai: upload `dist/technicals-skill.zip` (`make skill-zip`) under **Settings → Capabilities → Skills**, then write `technicals reliance` in any chat.
 
 ## Use it in the Claude app: `/technicals` and the live dashboard
@@ -112,6 +117,9 @@ The server has nine tools: `resolve_symbol`, `get_quote`, `get_history`, `analyz
 | `make test-live` | Tests that hit real data providers (never Alpha Vantage) |
 | `make lint` | ruff and eslint |
 | `make e2e` | Playwright smoke test and screenshots on recorded data |
+| `make web` | Hosted web app locally on :8766 |
+| `make e2e-web` | Web app smoke test and screenshots (offline) |
+| `make universe` | Rebuild the sector universe from NSE's constituent CSV |
 | `make mcp` | Run the MCP server on stdio |
 | `make fixtures` | Re-record the offline fixtures (needs network) |
 

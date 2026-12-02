@@ -1,223 +1,48 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Live Technicals</title>
+<meta name="description" content="Rule-based technical analysis for NSE, BSE and US stocks: composite score, levels, patterns, scenarios and a staged plan. Analysis only.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: a trader's live desk sheet
-   IDEA an engineering datasheet for one stock, re-printed every 30 s
-   PICTURE the live candlestick chart with its support/resistance and plan lines
-   COLOUR white ground, black ink, cobalt #1240e0 title strip, pale #eef2ff zones, green/red only for price
-   TYPE Space Grotesk 600 display + Inter text
-   LAYOUT laptop: strip, then chart 64% | verdict+plan 36%; tables in two columns below. phone: strip, chart, verdict, plan, tables */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mute:light-dark(#5b6170,#9aa3b8);--rule:light-dark(#dfe3ee,#232a40);--zone:light-dark(#eef2ff,#141b33);--cob:#1240e0;--up:light-dark(#0a8f4e,#2ecc7f);--dn:light-dark(#d4301f,#ff6b5a);--warn:light-dark(#8a5a00,#ffc457);--warnbg:light-dark(#fff4dc,#2b2210)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
-.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.strip{background:var(--cob);color:#fff;padding-block:14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.strip h1{font:600 22px/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0}
-form{display:flex;gap:6px}
-input,select,button{font:inherit;font-size:15px;border-radius:6px}
-#sym{width:12em;padding:7px 10px;border:1px solid #ffffff66;background:#ffffff14;color:#fff}
-#sym::placeholder{color:#dbe3ff}
-.strip button,.strip select{padding:7px 12px;border:1px solid #ffffff66;background:#fff;color:var(--cob);font-weight:600;cursor:pointer}
-.strip select{background:#ffffff14;color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid #ffffff55;background:transparent;color:#fff;padding:3px 9px;border-radius:999px;font-size:13px;cursor:pointer}
-.chip[aria-pressed=true]{background:#fff;color:var(--cob)}
-.chip i{font-style:normal;opacity:.7;margin-left:6px}
-.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding-block:16px 6px}
-.head h2{font:600 clamp(26px,4vw,40px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0}
-.px{font:600 clamp(24px,3.4vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
-.chg{font-weight:600;white-space:nowrap}.up{color:var(--up)}.dn{color:var(--dn)}
-.meta{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--mute)}
-.dot.live{background:var(--up);box-shadow:0 0 0 0 var(--up);animation:pulse 2s infinite}.dot.delayed{background:#e39b00}
-@keyframes pulse{70%{box-shadow:0 0 0 7px transparent}}
-@media(prefers-reduced-motion:reduce){.dot.live{animation:none}}
-.grid{display:grid;grid-template-columns:minmax(0,64fr) minmax(0,36fr);gap:22px;padding-block:8px 26px}
-.chartbox{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
-.tf{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--rule)}
-.tf button{border:0;background:transparent;color:var(--mute);padding:4px 9px;cursor:pointer;font-size:13px}
-.tf button[aria-pressed=true]{background:var(--zone);color:var(--cob);font-weight:600}
-#chart{height:min(56vh,480px);min-height:300px}
-.panel{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin-bottom:14px}
-.panel h3{font:600 15px/1.2 "Space Grotesk",sans-serif;margin:0 0 8px;color:var(--cob)}
-.score{display:flex;align-items:center;gap:14px}
-.num{font:600 56px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
-.verdict{font:600 20px/1.15 "Space Grotesk",sans-serif;text-transform:capitalize}
-.bar{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dn),var(--zone) 45%,var(--zone) 55%,var(--up));margin:10px 0 4px}
-.bar i{position:absolute;top:-4px;width:3px;height:16px;background:var(--ink);border-radius:2px}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--zone);color:var(--cob);font-size:13px;font-weight:600}
-.tag.warn{background:var(--warnbg);color:var(--warn)}
-ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding-block:0 30px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mute);font-weight:500;font-size:13px;border-bottom:1px solid var(--rule);padding:6px 6px}
-td{border-bottom:1px solid var(--rule);padding:7px 6px;vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.small{font-size:13px;color:var(--mute)}
-.notice{border:1px solid var(--rule);background:var(--zone);border-radius:8px;padding:16px 18px;margin-block:16px}
-.notice.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
-.notice h3{margin:0 0 6px;font:600 17px "Space Grotesk",sans-serif;color:inherit}
-code{background:var(--zone);padding:1px 5px;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
-.stale{opacity:.55}
-@media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}#sym{width:9em}}
-</style>
-</head><body>
-
-<header class="strip band">
-  <h1>Live Technicals</h1>
-  <form id="f"><input id="sym" placeholder="reliance, TCS, 500325, AAPL" autocomplete="off" aria-label="Stock"><button>Analyse</button></form>
-  <div class="chips" id="chips"></div>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--CSS-->
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="/" data-nav="/">
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 10.5 5 6.5l2.5 2.5L13 3.5" stroke="#fff" stroke-width="1.6" stroke-linecap="square"/></svg></span>
+      Live Technicals
+    </a>
+    <nav class="nav" aria-label="Primary"><a href="/" data-nav="/" id="navMarkets">Markets</a></nav>
+    <div class="spacer"></div>
+    <button class="searchbtn" id="openSearch" type="button" aria-label="Search stocks">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Search symbol or company</span><kbd id="kbdHint">Ctrl K</kbd>
+    </button>
+    <span class="pill" id="mkt" title="NSE session status"><span class="dot" id="mktDot"></span><span id="mktText">NSE</span></span>
+  </div>
 </header>
 
-<main>
-  <div id="notice" class="band"></div>
-  <section class="band head" id="headline">
-    <h2 id="name">Pick a stock</h2><span class="px" id="price"></span><span class="chg" id="chg"></span>
-    <span class="meta"><span class="dot" id="dot"></span><span id="status">Type a symbol above. Updates every 30 seconds.</span></span>
-  </section>
-  <section class="band grid">
-    <div class="chartbox"><div class="tf" id="tf"></div><div id="chart"></div></div>
-    <div>
-      <div class="panel" id="verdictP"><h3>Verdict</h3><div class="small">Waiting for data.</div></div>
-      <div class="panel" id="planP"><h3>Plan</h3><div class="small">Waiting for data.</div></div>
+<main id="app" aria-live="polite"></main>
+
+<div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-label="Search stocks">
+  <div class="palette">
+    <div class="q">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#6b7385" stroke-width="1.5"/><path d="m11 11 3.5 3.5" stroke="#6b7385" stroke-width="1.5"/></svg>
+      <input id="pq" placeholder="Search 752 NSE stocks by symbol or company. Any Yahoo ticker works too." autocomplete="off" spellcheck="false" role="combobox" aria-controls="plist" aria-expanded="true">
+      <kbd>Esc</kbd>
     </div>
-  </section>
-  <section class="band two">
-    <div><div class="panel"><h3>Score breakdown</h3><div class="scroll" id="breakdown"><div class="small">—</div></div></div>
-         <div class="panel"><h3>Scenarios</h3><div id="scen" class="small">—</div></div></div>
-    <div><div class="panel"><h3>Levels</h3><div class="scroll" id="levels"><div class="small">—</div></div></div>
-         <div class="panel"><h3>Patterns & signals</h3><div id="pats" class="small">—</div></div>
-         <div class="panel"><h3>Context</h3><div id="ctx" class="small">—</div></div></div>
-  </section>
-  <p class="band small" style="padding-bottom:24px">Analysis only, not investment advice. Data from Yahoo Finance (delayed) and NSE archives; sources and times are shown with each section.</p>
-</main>
+    <ul id="plist" role="listbox"></ul>
+    <div class="ft meta"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> move</span><span><kbd>Enter</kbd> open</span><span>Universe: Nifty Total Market (NSE)</span></div>
+  </div>
+</div>
 
+<!--UNIVERSE-->
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
-<script>
-{
-const POLL = 30000;
-const $ = (id) => document.getElementById(id);
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const f2 = (v, d = 2) => v === null || v === undefined || Number.isNaN(+v) ? "—" : (+v).toLocaleString("en-IN", {minimumFractionDigits: d, maximumFractionDigits: d});
-const pc = (v) => v === null || v === undefined ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(2)}%`;
-const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
-
-let symbol = new URLSearchParams(location.search).get("s") || store.get("lt.symbol", "RELIANCE"), interval = store.get("lt.interval", "5m"), recent = store.get("lt.recent", ["RELIANCE", "TCS", "HDFCBANK", "NIFTY", "AAPL"]);
-let timer = null, seq = 0, last = null, chart = null, candles = null, vol = null, lines = [];
-
-// ---------- chart ----------
-function css(name) { return getComputedStyle(document.body).getPropertyValue(name).trim() || "#888" }
-function makeChart() {
-  if (!window.LightweightCharts || chart) return;
-  const L = window.LightweightCharts, el = $("chart");
-  chart = L.createChart(el, { autoSize: true, layout: { background: { color: "transparent" }, textColor: getComputedStyle(document.body).color, fontSize: 12, attributionLogo: true },
-    grid: { vertLines: { visible: false }, horzLines: { color: getComputedStyle(el).borderColor || "#e5e7eb" } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, rightOffset: 6 } });
-  candles = chart.addSeries(L.CandlestickSeries, { upColor: "#0a8f4e", downColor: "#d4301f", borderVisible: false, wickUpColor: "#0a8f4e", wickDownColor: "#d4301f" });
-  vol = chart.addSeries(L.HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "", lastValueVisible: false, priceLineVisible: false });
-  vol.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-}
-function drawChart(s) {
-  makeChart();
-  if (!chart) return;
-  const intraday = !["1d", "1wk", "1mo"].includes(s.interval);
-  const fmt = new Intl.DateTimeFormat("en-IN", intraday ? { timeZone: s.timezone, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false } : { timeZone: s.timezone, day: "2-digit", month: "short", year: "2-digit" });
-  chart.applyOptions({ timeScale: { timeVisible: intraday }, localization: { timeFormatter: (t) => fmt.format(new Date(t * 1000)) } });
-  candles.setData(s.candles.map(([t, o, h, l, c]) => ({ time: t, open: o, high: h, low: l, close: c })));
-  vol.setData(s.candles.map(([t, o, , , c, v]) => ({ time: t, value: v, color: c >= o ? "#0a8f4e55" : "#d4301f55" })));
-  lines.forEach((pl) => candles.removePriceLine(pl)); lines = [];
-  const a = s.analysis, add = (price, color, title, style = 2) => price && lines.push(candles.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }));
-  if (a) {
-    (a.levels?.resistance || []).slice(0, 2).forEach((z, i) => add((z.low + z.high) / 2, "#d4301f", `R${i + 1}`, 0));
-    (a.levels?.support || []).slice(0, 2).forEach((z, i) => add((z.low + z.high) / 2, "#0a8f4e", `S${i + 1}`, 0));
-    const p = a.plan || {};
-    if (p.status === "trade") { add(p.stop, "#b91c1c", "Stop"); (p.entries || []).forEach((e) => add(e.zone_low, "#1240e0", e.name)); (p.exits || []).slice(0, 2).forEach((x) => add(x.price, "#15803d", x.name)) }
-  }
-  if (!drawChart.fitted || drawChart.fitted !== s.symbol + s.interval) { chart.timeScale().fitContent(); drawChart.fitted = s.symbol + s.interval }
-}
-
-// ---------- rendering ----------
-function render(s, cache) {
-  last = s;
-  const a = s.analysis, q = s.quote;
-  $("name").textContent = `${s.name} (${s.symbol})`;
-  const price = q?.price ?? a?.price, chg = q?.change_pct ?? a?.change_pct;
-  $("price").textContent = price === undefined ? "" : `${s.currency === "INR" ? "₹" : "$"}${f2(price)}`;
-  $("chg").textContent = chg === undefined || chg === null ? "" : pc(chg);
-  $("chg").className = "chg " + ((chg ?? 0) >= 0 ? "up" : "dn");
-  const live = q && !q.delayed && s.market === "open";
-  $("dot").className = "dot " + (live ? "live" : s.market === "open" ? "delayed" : "");
-  const at = cache?.storedAt ? new Date(cache.storedAt) : new Date(s.generated_at);
-  $("status").textContent = `${live ? "Live" : s.market === "open" ? "Delayed" : "Market closed"} · ${s.exchange} · quote ${q?.source ?? "unavailable"}${q ? " @ " + new Date(q.time).toLocaleTimeString() : ""} · refreshed ${at.toLocaleTimeString()} · next refresh in ~30 s`;
-  if (s.candles?.length) drawChart(s);
-  if (!a) { $("verdictP").innerHTML = `<h3>Verdict</h3><div class="small">Analysis unavailable: ${esc(s.errors?.analysis)}</div>`; return }
-  const sc = a.score, pos = Math.max(0, Math.min(100, (sc.total + 100) / 2));
-  $("verdictP").innerHTML = `<h3>Verdict</h3><div class="score"><div class="num ${sc.total >= 0 ? "up" : "dn"}">${sc.total > 0 ? "+" : ""}${Math.round(sc.total)}</div>
-    <div><div class="verdict">${esc(sc.verdict)}</div><span class="tag ${sc.confidence === "Low" ? "warn" : ""}">${esc(sc.confidence)} confidence</span></div></div>
-    <div class="bar"><i style="left:calc(${pos}% - 1px)"></i></div><div class="small" style="display:flex;justify-content:space-between"><span>−100 bearish</span><span>+100 bullish</span></div>
-    <ul>${sc.top_evidence.map((e) => `<li>${esc(e)}</li>`).join("")}</ul><div class="small" style="margin-top:6px">${esc(sc.confidence_reasons.join("; "))}</div>`;
-  const p = a.plan || {};
-  $("planP").innerHTML = `<h3>Plan · ${esc(p.horizon)}</h3>` + (p.status === "trade"
-    ? `<table><tbody>${(p.entries || []).map((e) => `<tr><td><b>${esc(e.name)}</b> ${Math.round(e.weight * 100)}%<div class="small">${esc(e.condition)}</div></td><td class="n">${f2(e.zone_low)}–${f2(e.zone_high)}<div class="small">${e.quantity} sh</div></td></tr>`).join("")}
-       <tr><td>Stop</td><td class="n dn">${f2(p.stop)}</td></tr>${(p.exits || []).map((x) => `<tr><td>${esc(x.name)}</td><td class="n up">${f2(x.price)}</td></tr>`).join("")}
-       <tr><td>Size / risk</td><td class="n">${p.sizing ? `${p.sizing.shares} sh · ${f2(p.sizing.risk_amount, 0)}` : "—"}</td></tr></tbody></table>`
-    : `<span class="tag warn">No trade</span><ul>${(p.no_trade_reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`);
-  $("breakdown").innerHTML = `<table><thead><tr><th>Component</th><th class="n">Wt</th><th class="n">Sub</th><th class="n">Pts</th></tr></thead><tbody>${sc.components.map((c) =>
-    `<tr><td>${esc(c.name)}<div class="small">${esc(c.explain)}</div></td><td class="n">${c.weight}</td><td class="n">${(+c.sub_score).toFixed(2)}</td><td class="n ${c.contribution >= 0 ? "up" : "dn"}">${(+c.contribution).toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
-  const zr = (z, k) => `<tr><td>${k}</td><td class="n">${f2(z.low)}–${f2(z.high)}</td><td class="n">${pc(z.distance_pct)}</td><td class="small">${esc(z.tools.slice(0, 3).join(", "))}</td></tr>`;
-  $("levels").innerHTML = `<table><thead><tr><th></th><th class="n">Zone</th><th class="n">Dist</th><th>Tools</th></tr></thead><tbody>${[...(a.levels.resistance || [])].reverse().map((z, i, arr) => zr(z, "R" + (arr.length - i))).join("")}${(a.levels.support || []).map((z, i) => zr(z, "S" + (i + 1))).join("")}</tbody></table>`;
-  $("pats").innerHTML = (a.patterns.length ? `<ul>${a.patterns.map((x) => `<li><b>${esc(x.name)}</b> (${esc(x.status)}) breakout ${f2(x.breakout)}, target ${f2(x.target)}, invalid ${f2(x.invalidation)}</li>`).join("")}</ul>` : "No active chart patterns.")
-    + (a.candle_signals.length ? `<div class="small" style="margin-top:6px">Candles: ${esc(a.candle_signals.slice(-3).map((c) => `${c.date} ${c.name}`).join(" · "))}</div>` : "");
-  $("scen").innerHTML = `<ul>${(p.scenarios || []).map((x) => `<li><b>${esc(x.name)}</b>${x.probability != null ? ` ${Math.round(x.probability * 100)}%` : ""}: ${esc(x.trigger)} → ${esc(x.targets.map((t) => f2(t)).join(", "))}</li>`).join("")}</ul>`;
-  const rs = a.relative_strength?.benchmark, ind = a.india, rg = a.regime;
-  $("ctx").innerHTML = `<ul>${rg ? `<li>Regime <b>${esc(rg.label)}</b>: ${esc(rg.reasons[0] || "")}</li>` : ""}${rs ? `<li>RS vs ${esc(rs.against)}: ${esc(rs.rrg_quadrant)}, 12m ${pc(rs.relative_pct?.["12m"])}${a.relative_strength.universe_quintile ? `, quintile ${a.relative_strength.universe_quintile}/5` : ""}</li>` : ""}
-    ${ind?.delivery ? `<li>Delivery ${f2(ind.delivery.latest_pct, 1)}% (20d ${f2(ind.delivery.avg_20d, 1)}%, ${esc(ind.delivery.trend)})</li>` : ""}${ind?.fno ? `<li>F&O: ${esc(ind.fno.quadrant)}, PCR ${f2(ind.fno.pcr_oi)}, max call ${f2(ind.fno.max_call_oi_strike, 0)} / put ${f2(ind.fno.max_put_oi_strike, 0)}</li>` : ""}
-    ${a.next_results_date ? `<li>Next results ${esc(a.next_results_date)}</li>` : ""}</ul><div class="small">${esc(Object.entries(a.sources || {}).map(([k, v]) => `${k}: ${v}`).join(" · "))}</div>`;
-}
-
-function notice(kind, title, html) { $("notice").innerHTML = kind ? `<div class="notice ${kind === "warn" ? "warn" : ""}"><h3>${esc(title)}</h3>${html}</div>` : "" }
-async function load() {
-  const my = ++seq;
-  try {
-    const r = await fetch(`/?${new URLSearchParams({ api: "snapshot", ...args() })}`);
-    const body = await r.json();
-    if (my !== seq) return;
-    if (!r.ok) { notice("warn", `Could not analyse "${symbol}"`, `<p>${esc(body.error || r.status)}</p><p class="small">Try the exact ticker, e.g. RELIANCE.NS, 500325 or AAPL.</p>`); return }
-    notice(); render(body);
-  } catch (e) { if (my === seq) notice("warn", "Server did not answer", `<p>${esc(e.message || e)}. Showing the last data; retrying in 30 s.</p>`) }
-}
-const args = () => ({ symbol, interval, bars: 180 });
-
-function watch() {
-  clearInterval(timer);
-  renderChips(); renderTf();
-  try { history.replaceState(null, "", `?s=${encodeURIComponent(symbol)}`) } catch {}
-  $("status").textContent = `Analysing ${symbol}… (first run can take ~30 s)`;
-  load(); timer = setInterval(() => { if (!document.hidden) load() }, POLL);
-}
-function renderChips() {
-  $("chips").innerHTML = recent.map((r) => `<button class="chip" data-s="${esc(r)}" aria-pressed="${r === symbol}">${esc(r)}<i data-x="${esc(r)}" title="Remove">×</i></button>`).join("");
-}
-function renderTf() {
-  $("tf").innerHTML = ["1m", "5m", "15m", "1h", "1d", "1wk"].map((t) => `<button data-t="${t}" aria-pressed="${t === interval}">${t}</button>`).join("");
-}
-$("chips").addEventListener("click", (e) => {
-  const x = e.target.closest("[data-x]"); if (x) { recent = recent.filter((r) => r !== x.dataset.x); store.set("lt.recent", recent); renderChips(); e.stopPropagation(); return }
-  const c = e.target.closest("[data-s]"); if (c) { symbol = c.dataset.s; store.set("lt.symbol", symbol); watch() }
-});
-$("tf").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { interval = b.dataset.t; store.set("lt.interval", interval); drawChart.fitted = null; watch() } });
-$("f").addEventListener("submit", (e) => {
-  e.preventDefault(); const v = $("sym").value.trim(); if (!v) return;
-  symbol = v.toUpperCase(); recent = [symbol, ...recent.filter((r) => r !== symbol)].slice(0, 8);
-  store.set("lt.symbol", symbol); store.set("lt.recent", recent); $("sym").value = ""; watch();
-});
-
-renderChips(); renderTf(); makeChart(); watch();
-}
-</script>
-
-</body></html>
+<!--JS-->
+</body>
+</html>

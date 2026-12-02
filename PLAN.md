@@ -62,3 +62,12 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 
 - The session started on the Default environment, which blocked Yahoo Finance. The session moved to a personal `technical-analysis` environment that allows the SPEC hosts as exact names, because wildcards such as `*.yahoo.com` are not accepted.
 - Chrome is at `/usr/bin/google-chrome` (`$CHROME_PATH`). Playwright's own Chromium is at `/opt/pw-browsers/chromium`.
+
+## Web redesign (after milestone 14)
+- [x] Institutional UI for the hosted app:
+  - Markets home with 25 sector accordions over the Nifty Total Market (752 stocks), with lazy bulk quotes.
+  - Ctrl/⌘K command palette.
+  - Slim header with an NSE status pill.
+  - Rebuilt stock page: section nav, level ladder, scenarios table, full context, sources.
+  - Audit: `AUDIT.md`. Screenshots: `docs/screenshots/web_*.png` (`make e2e-web`).
+  - Next step: fix the engine issues listed in AUDIT.md (signal dates one day early, bull target below trigger, pattern status) if the user agrees.

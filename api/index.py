@@ -1,4 +1,6 @@
-"""Hosted web app (Vercel): open /?s=RELIANCE for a live analysis page that re-polls /api/snapshot every 30 s.
+"""Hosted web app (Vercel). / is the Markets home (sector navigator); /?s=RELIANCE is the stock page, which re-polls
+/api/snapshot every 30 s. The page is web/index.html with web/app.css, web/app.js and web/universe.json inlined, because
+the host rewrites every path to this function (only the query string survives), so there are no separate asset URLs.
 
 /api/brief?symbol=X returns a plain-text summary (used by the Claude `technicals` skill). Analysis only, no orders.
 Uses the slim core dependencies; the price cache lives in memory (no pyarrow) and files go to /tmp.
@@ -36,8 +38,21 @@ except Exception:  # surface start-up failures at /api/health instead of an opaq
 app = FastAPI(title="Live Technicals")
 if IMPORT_ERROR is None:
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+
+
+def build_page() -> str:
+    web = ROOT / "web"
+    html = (web / "index.html").read_text(encoding="utf-8")
+    css = (web / "app.css").read_text(encoding="utf-8")
+    js = (web / "app.js").read_text(encoding="utf-8")
+    uni = (web / "universe.json").read_text(encoding="utf-8").replace("</", "<\\/")
+    return (html.replace("<!--CSS-->", f"<style>\n{css}</style>")
+                .replace("<!--UNIVERSE-->", f'<script id="universe" type="application/json">{uni}</script>')
+                .replace("<!--JS-->", f"<script>\n{js}</script>"))
+
+
 try:
-    PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    PAGE = build_page()
 except OSError as e:
     PAGE = f"<p>page file missing: {e}</p>"
 
@@ -64,6 +79,32 @@ def snap(symbol: str = Query(..., min_length=1), interval: str = "5m", bars: int
         return live_snapshot(ws(), symbol, interval, bars, horizon, capital, risk_pct)
     except LookupError as e:
         return JSONResponse(status_code=404, content={"error": f"symbol not found: {e}"})
+
+
+@app.get("/api/universe")
+def universe():
+    return JSONResponse(content=__import__("json").loads((ROOT / "web" / "universe.json").read_text(encoding="utf-8")))
+
+
+@app.get("/api/quotes")
+def quotes(symbols: str = Query(..., min_length=1)):
+    """Last daily close and change for up to 150 bare NSE symbols (comma-separated), for the sector tables."""
+    from backend.services.quotes import sector_quotes
+
+    try:
+        return sector_quotes(symbols.split(","))
+    except Exception as e:  # the provider failing should not break the page
+        return JSONResponse(status_code=502, content={"error": f"quotes unavailable: {e}"})
+
+
+@app.get("/api/market")
+def market():
+    from datetime import UTC, datetime
+
+    from backend.data import calendar as mcal
+
+    return {"XNSE": mcal.market_status("XNSE"), "as_of": datetime.now(UTC).isoformat(timespec="seconds"),
+            "source": "XNSE exchange calendar (pandas-market-calendars)"}
 
 
 def _f(v, d=2):

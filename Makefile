@@ -4,7 +4,7 @@ PY := $(VENV)/bin/python
 UV := $(shell command -v uv 2>/dev/null)
 PKG := -e ".[dev,full]"  # in a variable: a literal comma would split $(if ...) arguments
 
-.PHONY: setup setup-py setup-ui dev api ui test test-live lint fmt clean e2e mcp fixtures claude-desktop skill-zip
+.PHONY: setup setup-py setup-ui dev api ui test test-live lint fmt clean e2e e2e-web web universe mcp fixtures claude-desktop skill-zip
 
 setup: setup-py setup-ui
 
@@ -48,6 +48,16 @@ e2e:  ## Playwright smoke test + screenshots on recorded data (no network)
 	@$(PY) -m tests.e2e.fixture_server 8765 & echo $$! > .cache/e2e.pid; sleep 6; \
 	node tests/e2e/smoke.mjs http://127.0.0.1:8765 docs/screenshots RELIANCE.NS INFY.NS A2ZINFRA.NS ^NSEI AAPL; rc=$$?; \
 	kill `cat .cache/e2e.pid`; exit $$rc
+
+web:  ## Hosted web app locally on :8766 (Markets home + stock pages, live data)
+	$(PY) -m uvicorn api.index:app --port 8766 --reload
+
+e2e-web:  ## Playwright smoke test + screenshots of the hosted web app on recorded data (no network)
+	@mkdir -p .cache; $(PY) -m uvicorn api.index:app --port 8766 > .cache/web.log 2>&1 & echo $$! > .cache/web.pid; sleep 4; \
+	node tests/e2e/web_smoke.mjs http://127.0.0.1:8766 docs/screenshots; rc=$$?; kill `cat .cache/web.pid`; exit $$rc
+
+universe:  ## Rebuild web/universe.json from NSE's Nifty Total Market constituent CSV (network)
+	$(PY) scripts/build_universe.py
 
 mcp:  ## run the MCP server on stdio (normally started by Claude via .mcp.json)
 	$(PY) -m mcp_server.server
