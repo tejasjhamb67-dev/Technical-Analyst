@@ -62,3 +62,6 @@ extend-exclude = ["frontend", ".venv"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["E501", "B008", "E731"]  # E731: lambdas bound per-iteration via default args are used for pattern lines
+
+[tool.ruff.lint.isort]
+known-first-party = ["backend", "engine", "mcp_server", "tests", "scripts"]

@@ -5,9 +5,9 @@ import json
 import sys
 from pathlib import Path
 
-import mcp_server.server as srv
 import pytest
 
+import mcp_server.server as srv
 from tests.test_api import ws  # noqa: F401  (module fixture)
 
 ROOT = Path(__file__).resolve().parent.parent
