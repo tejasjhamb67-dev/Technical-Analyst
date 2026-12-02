@@ -26,3 +26,11 @@ def test_env_example_lists_all_settings():
         if name in {"cache_dir", "reports_dir"}:
             continue
         assert name.upper() in text, name
+
+
+def test_requirements_txt_mirrors_core_dependencies():
+    import tomllib
+
+    core = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
+    req = [ln.strip() for ln in (ROOT / "requirements.txt").read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+    assert sorted(req) == sorted(core)
