@@ -122,8 +122,8 @@ class _StripPrefix:
     """Hosts can hand the app a rewritten or prefixed path (e.g. /api/index/api/health). Normalise to the part from
     `/api/` onward, and map the bare function path to `/`."""
 
-    def __init__(self, inner):
-        self.inner = inner
+    def __init__(self, app):
+        self.inner = app
 
     async def __call__(self, scope, receive, send):
         if scope.get("type") in ("http", "websocket"):
@@ -148,5 +148,5 @@ class _StripPrefix:
         await self.inner(scope, receive, send)
 
 
-asgi_app = app
-app = _StripPrefix(asgi_app)  # noqa: F811  (Vercel serves the module-level `app`)
+# Registered as middleware (not a wrapper object): hosts that locate the FastAPI instance directly still run it.
+app.add_middleware(_StripPrefix)
