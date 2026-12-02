@@ -314,3 +314,13 @@ def test_twelvedata_us_only(tmp_path):
     r = DataRouter([t])
     assert not t.supports(r.resolve("RELIANCE.NS"), "1d") and t.supports(r.resolve("AAPL"), "5m")
     assert t.history("AAPL", "5m").df["close"].iloc[-1] == 1.5
+
+
+def test_store_shared_between_processes(tmp_path):
+    """The API and the MCP server open the same store file at the same time (SQLite WAL)."""
+    a, b = Store(tmp_path / "s.sqlite"), Store(tmp_path / "s.sqlite")
+    a.put_drawings("X", [{"id": 1}])
+    assert b.get_drawings("X") == [{"id": 1}]
+    a.add_flows([{"category": "FII/FPI *", "date": "01-Dec-2026", "net": -10.0}, {"category": "DII **", "date": "01-Dec-2026", "net": 5.0}])
+    f = b.flows()
+    assert float(f["fii_net"].iloc[0]) == -10.0 and float(f["dii_net"].iloc[0]) == 5.0
