@@ -59,6 +59,11 @@ Keys live only in `.env` (git-ignored) or Codespaces secrets, and are never logg
 - **Chart:** drawing tools (trendline, horizontal ray, Fibonacci, zone, measured move); click to place, select, drag to move, Delete to remove. Click any zone, line or pattern to see why it was detected.
 - **Right panel:** Verdict · Levels · Patterns & Signals · Plan (edit capital/risk/horizon, mark tranches taken) · Scenarios · Backtest · Context.
 
+## Use it on the web (no install)
+
+- Live page: **https://technical-analyst.vercel.app/?s=RELIANCE** (any symbol). It refreshes every 30 s. The text summary is at `/?api=brief&symbol=TCS`.
+- In claude.ai: upload `dist/technicals-skill.zip` (`make skill-zip`) under **Settings → Capabilities → Skills**, then write `technicals reliance` in any chat.
+
 ## Use it in the Claude app: `/technicals` and the live dashboard
 
 1. Run `make setup && make claude-desktop`. This registers the `technical-analysis` server in the Claude desktop app; your existing config is backed up first.
