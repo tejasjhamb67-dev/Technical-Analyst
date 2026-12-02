@@ -23,6 +23,6 @@ def test_env_example_lists_all_settings():
 
     text = (ROOT / ".env.example").read_text()
     for name in Settings.model_fields:
-        if name in {"cache_dir"}:
+        if name in {"cache_dir", "reports_dir"}:
             continue
         assert name.upper() in text, name

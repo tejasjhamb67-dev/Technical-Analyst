@@ -142,3 +142,13 @@ Format: decision — alternatives — reason.
 - **Multi-chart:** a 2 or 4 chart grid (default intervals 1d/1wk/1h/15m), each cell with its own symbol and interval, crosshair synced by time.
 - **ESLint:** `@typescript-eslint/no-explicit-any` is off. The API's nested analysis payload is typed only where the UI depends on its shape.
 - **E2E harness:** `tests/e2e/fixture_server.py` serves the API and the built UI from recorded fixtures, and `tests/e2e/smoke.mjs` (Playwright, system Chrome) checks chart load time and console errors and writes screenshots to `docs/screenshots/`.
+
+## Milestones 11–12
+- **The MCP SDK is pinned to `mcp>=1.2,<2`.** The SPEC names FastMCP, which SDK 2.x renamed to `MCPServer` along with other API changes. Moving to v2 is a mechanical rename when wanted.
+- **MCP tools call the same `Workspace` service** as the REST API, so results, sources and timestamps are identical. `analyze_stock` drops the chart-overlay geometry, which is useless in a conversation, and `backtest_setup` drops trade lists and curves. There are no order tools. `open_chart` returns `UI_BASE_URL/?symbol=…&interval=…`, which the UI reads on load.
+- **`.mcp.json`** registers the local server (`.venv/bin/python -m mcp_server.server`). The external MCPs (Zerodha Kite hosted MCP, Alpha Vantage MCP, a yfinance MCP) are listed under `_optional_external_servers`, because they need keys or logins; the README gives the `claude mcp add` commands.
+- **Reports:**
+  - `backend/report.py` builds one content model (`sections`) and renders it to `.docx` (python-docx, blue headings, "Light Grid Accent 1" tables) and to self-contained HTML (inline CSS, base64 chart).
+  - The annotated chart snapshot is rendered server-side with matplotlib (candles, SMA50/200, top zones within the plotted range, active patterns, plan stop/entries/targets), so reports need no browser.
+  - A 10-year backtest (without walk-forward, to keep it fast) is included when it runs.
+  - Reports are written to `reports/` (git-ignored; `REPORTS_DIR`) and served by `GET /api/report/{symbol}?format=docx|html`.

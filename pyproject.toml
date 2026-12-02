@@ -25,6 +25,9 @@ dependencies = [
   "python-dotenv>=1.0",
   "upstox-python-sdk>=2.0",  # only for the Market Data Feed V3 protobuf classes
   "websockets>=12",
+  "python-docx>=1.1",
+  "matplotlib>=3.8",
+  "mcp>=1.2,<2",  # FastMCP API (v2 renamed it to MCPServer)
 ]
 
 [project.optional-dependencies]

@@ -3,7 +3,7 @@ VENV ?= .venv
 PY := $(VENV)/bin/python
 UV := $(shell command -v uv 2>/dev/null)
 
-.PHONY: setup setup-py setup-ui dev api ui test test-live lint fmt clean
+.PHONY: setup setup-py setup-ui dev api ui test test-live lint fmt clean e2e mcp fixtures
 
 setup: setup-py setup-ui
 
@@ -41,6 +41,19 @@ lint:
 fmt:
 	$(PY) -m ruff check --fix .
 	$(PY) -m ruff format .
+
+e2e:  ## Playwright smoke test + screenshots on recorded data (no network)
+	cd frontend && npm run build
+	@$(PY) -m tests.e2e.fixture_server 8765 & echo $$! > .cache/e2e.pid; sleep 6; \
+	node tests/e2e/smoke.mjs http://127.0.0.1:8765 docs/screenshots RELIANCE.NS INFY.NS SUZLON.NS ^NSEI AAPL; rc=$$?; \
+	kill `cat .cache/e2e.pid`; exit $$rc
+
+mcp:  ## run the MCP server on stdio (normally started by Claude via .mcp.json)
+	$(PY) -m mcp_server.server
+
+fixtures:  ## re-record offline test fixtures (network; never calls Alpha Vantage)
+	$(PY) scripts/record_fixtures.py
+	$(PY) scripts/record_nse_fixtures.py
 
 clean:
 	rm -rf .cache data/cache reports .pytest_cache .ruff_cache

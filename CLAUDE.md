@@ -24,3 +24,6 @@ A technical-analysis workspace for NSE, BSE and US stocks. It has live interacti
 - `make test`: offline test suite
 - `make test-live`: tests that hit real data providers
 - `make lint`: ruff and eslint
+- `make e2e`: Playwright smoke test and screenshots on recorded data (`docs/screenshots/`)
+- `make mcp`: run the MCP server on stdio
+- `make fixtures`: re-record offline fixtures (network)

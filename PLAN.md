@@ -39,11 +39,11 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
     - Watchlist with sparklines and score badges, a 2/4 chart grid with synced crosshair, and WebSocket live updates.
     - Playwright screenshots are in `docs/screenshots/`.
   - Next step: —
-- [ ] 11. MCP server + `.mcp.json`
-  - Status: not started
+- [x] 11. MCP server + `.mcp.json`
+  - Status: done. `mcp_server/server.py` (FastMCP, stdio) with all 9 SPEC tools; `.mcp.json` registers it and lists the optional external MCPs. Tests call each tool in-process and do a real stdio handshake.
   - Next step: —
-- [ ] 12. DOCX/HTML report export
-  - Status: not started
+- [x] 12. DOCX/HTML report export
+  - Status: done. `backend/report.py` builds a cover, verdict and breakdown, matplotlib chart snapshot, levels, patterns, plan, scenarios, backtest, and sources with timestamps. Served by `/api/report/{symbol}`; the UI has .docx and HTML buttons.
   - Next step: —
 - [ ] 13. End-to-end on recorded data + Playwright screenshots
   - Status: not started
