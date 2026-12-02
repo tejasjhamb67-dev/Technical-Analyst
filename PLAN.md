@@ -19,8 +19,8 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
   - Status: done. `engine/patterns.py` covers H&S (incl. complex/inverse), double/triple tops and bottoms, rounding bottom, cup with handle, triangles, rectangles, wedges, broadening, flags, pennants, bump-and-run and island reversals, with a shared breakout/target/failure lifecycle and overlays. Synthetic tests per pattern plus consistency tests on 5 recorded symbols. 132 tests pass.
   - Next step: —
-- [ ] 6. Relative strength, regime, India extras (with fixtures), seasonality
-  - Status: not started. Next step: `engine/relative_strength.py` (Mansfield RS, RRG) using the recorded ^NSEI/^CNXIT/^GSPC/XLK fixtures; record NSE delivery/FII-DII/option-chain fixtures (www.nseindia.com is allowlisted).
+- [x] 6. Relative strength, regime, India extras (with fixtures), seasonality
+  - Status: done. `engine/{relative_strength,regime,india,seasonality}.py` and `backend/data/nse.py` (NSE archive client). Fixtures: 31 days of bhavcopy, 2 F&O bhavcopies, price bands, earnings dates and 3 years of Nifty 50 constituents. 151 tests pass.
   - Next step: —
 - [ ] 7. Scoring + plan generator + property tests
   - Status: not started
@@ -48,6 +48,8 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
   - Next step: —
 
 ## Environment issues
+
+- `www.nseindia.com` (JSON API and homepage) returns Akamai "Access Denied" from the sandbox, so FII/DII flows, the live option chain and the event calendar are unavailable here. The NSE archive host `nsearchives.nseindia.com` works and is used instead where it has the data.
 
 - Yahoo's BSE daily history is broken for `RELIANCE.BO` (it returns 1–3 rows for any range) and `500325.BO` returns nothing. The fixture is kept as a degraded-data case. BSE history should fall back to Upstox (milestone 9) or to the NSE series of the same ISIN.
 
