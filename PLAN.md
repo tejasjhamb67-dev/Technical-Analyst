@@ -31,9 +31,14 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
 - [x] 9. FastAPI REST + WebSocket streaming + live candle builder; Upstox V3 + OAuth; Kite (optional); AV / Twelve Data fallbacks with budgets
   - Status: done. `backend/main.py` (REST: search, resolve, quote, history, indicators, analysis+plan, plan recalculation and tracker, backtest, drawings, news, status; `/auth/upstox`, `/auth/kite`; `/ws/stream/{symbol}`), `backend/services/workspace.py`, `backend/live/{candles,hub}.py`, `backend/store.py` (DuckDB) and the Upstox/Kite/Alpha Vantage/Twelve Data providers with budgets. 198 tests pass.
   - Next step: —
-- [ ] 10. Frontend workspace (Section 8)
-  - Status: not started
-  - Next step: React workspace on the API: top bar + search, Lightweight Charts v5 main chart with overlays from `analysis.overlays`, indicator panes from `/api/indicators`, drawing tools persisted via `/api/drawings`, right-panel tabs, watchlist and multi-chart, WebSocket live updates.
+- [x] 10. Frontend workspace (Section 8)
+  - Status: done.
+    - Top bar: autocomplete search, live/delayed/closed status, intervals, chart types incl. Heikin-Ashi, log/linear, adjusted/as-traded, layout, report links, dark mode.
+    - Main chart: every overlay toggle, the volume profile, plan levels and the cone; 7 indicator panes (add/remove/reorder) with inline parameters; 5 drawing tools (persisted); crosshair tooltip; click-through explanations.
+    - Seven right-panel tabs (verdict, levels, patterns and signals, editable plan with tracker, scenarios, backtest with equity/drawdown/R chart and walk-forward, context with RRG, India data, seasonality heatmap and news).
+    - Watchlist with sparklines and score badges, a 2/4 chart grid with synced crosshair, and WebSocket live updates.
+    - Playwright screenshots are in `docs/screenshots/`.
+  - Next step: —
 - [ ] 11. MCP server + `.mcp.json`
   - Status: not started
   - Next step: —
