@@ -145,6 +145,9 @@ def resolve(query: str, search: SearchFn | None = None) -> Instrument:
     for row in seed["us"]:
         if qu == row["symbol"]:
             return _us(row)
+    for row in seed.get("us_etfs", []):
+        if qu == row["symbol"]:
+            return _us(row).model_copy(update={"kind": "etf", "benchmark": None if qu == "SPY" else SP500})
 
     offline = candidates(q, limit=1)
     if offline and offline[0].symbol.upper().split(".")[0] != qu:
