@@ -16,3 +16,5 @@ data/cache/
 !tests/fixtures/**/*.parquet
 reports/
 .DS_Store
+*.egg-info/
+*.tsbuildinfo

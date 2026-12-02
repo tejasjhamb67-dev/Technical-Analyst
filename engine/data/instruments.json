@@ -1,0 +1,620 @@
+{
+ "_note": "Seed list for offline symbol resolution. Unknown symbols fall back to the live provider search. Nifty 50 membership as of 2025; refresh via scripts when the index rebalances.",
+ "india": [
+  {
+   "nse_symbol": "RELIANCE",
+   "bse_code": "500325",
+   "name": "Reliance Industries",
+   "sector": "Energy",
+   "sector_index": "^CNXENERGY",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "TCS",
+   "bse_code": "532540",
+   "name": "Tata Consultancy Services",
+   "sector": "Information Technology",
+   "sector_index": "^CNXIT",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "HDFCBANK",
+   "bse_code": "500180",
+   "name": "HDFC Bank",
+   "sector": "Financial Services",
+   "sector_index": "^NSEBANK",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "INFY",
+   "bse_code": "500209",
+   "name": "Infosys",
+   "sector": "Information Technology",
+   "sector_index": "^CNXIT",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ICICIBANK",
+   "bse_code": "532174",
+   "name": "ICICI Bank",
+   "sector": "Financial Services",
+   "sector_index": "^NSEBANK",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "SBIN",
+   "bse_code": "500112",
+   "name": "State Bank of India",
+   "sector": "Financial Services",
+   "sector_index": "^NSEBANK",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ITC",
+   "bse_code": "500875",
+   "name": "ITC",
+   "sector": "FMCG",
+   "sector_index": "^CNXFMCG",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "HINDUNILVR",
+   "bse_code": "500696",
+   "name": "Hindustan Unilever",
+   "sector": "FMCG",
+   "sector_index": "^CNXFMCG",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BHARTIARTL",
+   "bse_code": "532454",
+   "name": "Bharti Airtel",
+   "sector": "Telecommunication",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "LT",
+   "bse_code": "500510",
+   "name": "Larsen & Toubro",
+   "sector": "Construction",
+   "sector_index": "^CNXINFRA",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "KOTAKBANK",
+   "bse_code": "500247",
+   "name": "Kotak Mahindra Bank",
+   "sector": "Financial Services",
+   "sector_index": "^NSEBANK",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "AXISBANK",
+   "bse_code": "532215",
+   "name": "Axis Bank",
+   "sector": "Financial Services",
+   "sector_index": "^NSEBANK",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BAJFINANCE",
+   "bse_code": "500034",
+   "name": "Bajaj Finance",
+   "sector": "Financial Services",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ASIANPAINT",
+   "bse_code": "500820",
+   "name": "Asian Paints",
+   "sector": "Consumer Durables",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "MARUTI",
+   "bse_code": "532500",
+   "name": "Maruti Suzuki India",
+   "sector": "Automobile",
+   "sector_index": "^CNXAUTO",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "SUNPHARMA",
+   "bse_code": "524715",
+   "name": "Sun Pharmaceutical Industries",
+   "sector": "Healthcare",
+   "sector_index": "^CNXPHARMA",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "TITAN",
+   "bse_code": "500114",
+   "name": "Titan Company",
+   "sector": "Consumer Durables",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ULTRACEMCO",
+   "bse_code": "532538",
+   "name": "UltraTech Cement",
+   "sector": "Construction Materials",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "WIPRO",
+   "bse_code": "507685",
+   "name": "Wipro",
+   "sector": "Information Technology",
+   "sector_index": "^CNXIT",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "NESTLEIND",
+   "bse_code": "500790",
+   "name": "Nestle India",
+   "sector": "FMCG",
+   "sector_index": "^CNXFMCG",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "HCLTECH",
+   "bse_code": "532281",
+   "name": "HCL Technologies",
+   "sector": "Information Technology",
+   "sector_index": "^CNXIT",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "TATASTEEL",
+   "bse_code": "500470",
+   "name": "Tata Steel",
+   "sector": "Metals & Mining",
+   "sector_index": "^CNXMETAL",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "POWERGRID",
+   "bse_code": "532898",
+   "name": "Power Grid Corporation of India",
+   "sector": "Power",
+   "sector_index": "^CNXENERGY",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "NTPC",
+   "bse_code": "532555",
+   "name": "NTPC",
+   "sector": "Power",
+   "sector_index": "^CNXENERGY",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ONGC",
+   "bse_code": "500312",
+   "name": "Oil & Natural Gas Corporation",
+   "sector": "Energy",
+   "sector_index": "^CNXENERGY",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "M&M",
+   "bse_code": "500520",
+   "name": "Mahindra & Mahindra",
+   "sector": "Automobile",
+   "sector_index": "^CNXAUTO",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "JSWSTEEL",
+   "bse_code": "500228",
+   "name": "JSW Steel",
+   "sector": "Metals & Mining",
+   "sector_index": "^CNXMETAL",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ADANIENT",
+   "bse_code": "512599",
+   "name": "Adani Enterprises",
+   "sector": "Metals & Mining",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "ADANIPORTS",
+   "bse_code": "532921",
+   "name": "Adani Ports and SEZ",
+   "sector": "Services",
+   "sector_index": "^CNXINFRA",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "COALINDIA",
+   "bse_code": "533278",
+   "name": "Coal India",
+   "sector": "Energy",
+   "sector_index": "^CNXENERGY",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BAJAJFINSV",
+   "bse_code": "532978",
+   "name": "Bajaj Finserv",
+   "sector": "Financial Services",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "TECHM",
+   "bse_code": "532755",
+   "name": "Tech Mahindra",
+   "sector": "Information Technology",
+   "sector_index": "^CNXIT",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "GRASIM",
+   "bse_code": "500300",
+   "name": "Grasim Industries",
+   "sector": "Construction Materials",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "HINDALCO",
+   "bse_code": "500440",
+   "name": "Hindalco Industries",
+   "sector": "Metals & Mining",
+   "sector_index": "^CNXMETAL",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "DRREDDY",
+   "bse_code": "500124",
+   "name": "Dr. Reddy's Laboratories",
+   "sector": "Healthcare",
+   "sector_index": "^CNXPHARMA",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "CIPLA",
+   "bse_code": "500087",
+   "name": "Cipla",
+   "sector": "Healthcare",
+   "sector_index": "^CNXPHARMA",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BRITANNIA",
+   "bse_code": "500825",
+   "name": "Britannia Industries",
+   "sector": "FMCG",
+   "sector_index": "^CNXFMCG",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "EICHERMOT",
+   "bse_code": "505200",
+   "name": "Eicher Motors",
+   "sector": "Automobile",
+   "sector_index": "^CNXAUTO",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "HEROMOTOCO",
+   "bse_code": "500182",
+   "name": "Hero MotoCorp",
+   "sector": "Automobile",
+   "sector_index": "^CNXAUTO",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "APOLLOHOSP",
+   "bse_code": "508869",
+   "name": "Apollo Hospitals",
+   "sector": "Healthcare",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "DIVISLAB",
+   "bse_code": "532488",
+   "name": "Divi's Laboratories",
+   "sector": "Healthcare",
+   "sector_index": "^CNXPHARMA",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BPCL",
+   "bse_code": "500547",
+   "name": "Bharat Petroleum",
+   "sector": "Energy",
+   "sector_index": "^CNXENERGY",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "INDUSINDBK",
+   "bse_code": "532187",
+   "name": "IndusInd Bank",
+   "sector": "Financial Services",
+   "sector_index": "^NSEBANK",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "SBILIFE",
+   "bse_code": "540719",
+   "name": "SBI Life Insurance",
+   "sector": "Financial Services",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "HDFCLIFE",
+   "bse_code": "540777",
+   "name": "HDFC Life Insurance",
+   "sector": "Financial Services",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "TATACONSUM",
+   "bse_code": "500800",
+   "name": "Tata Consumer Products",
+   "sector": "FMCG",
+   "sector_index": "^CNXFMCG",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BAJAJ-AUTO",
+   "bse_code": "532977",
+   "name": "Bajaj Auto",
+   "sector": "Automobile",
+   "sector_index": "^CNXAUTO",
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "SHRIRAMFIN",
+   "bse_code": "511218",
+   "name": "Shriram Finance",
+   "sector": "Financial Services",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "TRENT",
+   "bse_code": "500251",
+   "name": "Trent",
+   "sector": "Consumer Services",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "BEL",
+   "bse_code": "500049",
+   "name": "Bharat Electronics",
+   "sector": "Capital Goods",
+   "sector_index": null,
+   "fno": true,
+   "nifty50": true
+  },
+  {
+   "nse_symbol": "SUZLON",
+   "bse_code": "532667",
+   "name": "Suzlon Energy",
+   "sector": "Capital Goods",
+   "sector_index": null,
+   "fno": false,
+   "nifty50": false
+  }
+ ],
+ "indices": [
+  {
+   "symbol": "^NSEI",
+   "name": "Nifty 50",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^BSESN",
+   "name": "S&P BSE Sensex",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^NSEBANK",
+   "name": "Nifty Bank",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^INDIAVIX",
+   "name": "India VIX",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXIT",
+   "name": "Nifty IT",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXAUTO",
+   "name": "Nifty Auto",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXPHARMA",
+   "name": "Nifty Pharma",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXFMCG",
+   "name": "Nifty FMCG",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXMETAL",
+   "name": "Nifty Metal",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXENERGY",
+   "name": "Nifty Energy",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^CNXINFRA",
+   "name": "Nifty Infrastructure",
+   "exchange": "INDEX",
+   "region": "IN"
+  },
+  {
+   "symbol": "^GSPC",
+   "name": "S&P 500",
+   "exchange": "INDEX",
+   "region": "US"
+  },
+  {
+   "symbol": "^IXIC",
+   "name": "Nasdaq Composite",
+   "exchange": "INDEX",
+   "region": "US"
+  },
+  {
+   "symbol": "^VIX",
+   "name": "CBOE VIX",
+   "exchange": "INDEX",
+   "region": "US"
+  },
+  {
+   "symbol": "USDINR=X",
+   "name": "USD/INR",
+   "exchange": "FX",
+   "region": "FX"
+  },
+  {
+   "symbol": "BZ=F",
+   "name": "Brent Crude Futures",
+   "exchange": "COMMODITY",
+   "region": "FX"
+  }
+ ],
+ "us": [
+  {
+   "symbol": "AAPL",
+   "name": "Apple Inc.",
+   "exchange": "NASDAQ",
+   "sector": "Technology",
+   "sector_index": "XLK"
+  },
+  {
+   "symbol": "MSFT",
+   "name": "Microsoft Corporation",
+   "exchange": "NASDAQ",
+   "sector": "Technology",
+   "sector_index": "XLK"
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "exchange": "NASDAQ",
+   "sector": "Technology",
+   "sector_index": "XLK"
+  },
+  {
+   "symbol": "AMZN",
+   "name": "Amazon.com Inc.",
+   "exchange": "NASDAQ",
+   "sector": "Consumer Cyclical",
+   "sector_index": "XLY"
+  },
+  {
+   "symbol": "GOOGL",
+   "name": "Alphabet Inc.",
+   "exchange": "NASDAQ",
+   "sector": "Communication Services",
+   "sector_index": "XLC"
+  },
+  {
+   "symbol": "META",
+   "name": "Meta Platforms Inc.",
+   "exchange": "NASDAQ",
+   "sector": "Communication Services",
+   "sector_index": "XLC"
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla Inc.",
+   "exchange": "NASDAQ",
+   "sector": "Consumer Cyclical",
+   "sector_index": "XLY"
+  },
+  {
+   "symbol": "JPM",
+   "name": "JPMorgan Chase & Co.",
+   "exchange": "NYSE",
+   "sector": "Financial Services",
+   "sector_index": "XLF"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+# PLAN.md — build progress
+
+Each session resumes at the first unchecked milestone (SPEC Section 10).
+
+## Milestones
+
+- [x] 1. Scaffold: repo layout, Makefile, `.env.example`, config files, `.devcontainer/`, CI, `scripts/session_start.sh`
+  - Status: done. Lint, pytest, vitest and `vite build` pass locally.
+  - Next step: —
+- [x] 2. Data layer: yfinance provider, cache, symbol resolver, market calendar, recorded fixtures (RELIANCE.NS, TCS.NS, HDFCBANK.NS, ^NSEI, ^INDIAVIX, AAPL)
+  - Status: done. yfinance provider (throttle, retry, parquet cache), resolver, XNSE/NYSE calendar, resampling and router. Real fixtures for 17 daily series plus RELIANCE/^NSEI/AAPL intraday are in `tests/fixtures/yf/` (re-record with `python scripts/record_fixtures.py`). 36 tests pass.
+  - Next step: —
+- [x] 3. Indicators + tests cross-checked against `ta`
+  - Status: done. `engine/indicators.py` has every Section 4.6 indicator plus `IndicatorParams`/`compute_all`. Cross-checked against `ta` within 1e-6 on RELIANCE.NS and AAPL; `ta` bugs are documented in DECISIONS. 83 tests pass.
+  - Next step: —
+- [x] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
+  - Status: done. Modules are `engine/{overlay,structure,levels,trendlines,fibonacci,candles,divergence}.py`, tested on synthetic data and on recorded RELIANCE, TCS, HDFCBANK, ^NSEI, AAPL and SUZLON. 111 tests pass.
+  - Next step: —
+- [x] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
+  - Status: done. `engine/patterns.py` covers H&S (incl. complex/inverse), double/triple tops and bottoms, rounding bottom, cup with handle, triangles, rectangles, wedges, broadening, flags, pennants, bump-and-run and island reversals, with a shared breakout/target/failure lifecycle and overlays. Synthetic tests per pattern plus consistency tests on 5 recorded symbols. 132 tests pass.
+  - Next step: —
+- [ ] 6. Relative strength, regime, India extras (with fixtures), seasonality
+  - Status: not started. Next step: `engine/relative_strength.py` (Mansfield RS, RRG) using the recorded ^NSEI/^CNXIT/^GSPC/XLK fixtures; record NSE delivery/FII-DII/option-chain fixtures (www.nseindia.com is allowlisted).
+  - Next step: —
+- [ ] 7. Scoring + plan generator + property tests
+  - Status: not started
+  - Next step: —
+- [ ] 8. Backtester + Indian cost model + walk-forward
+  - Status: not started
+  - Next step: —
+- [ ] 9. FastAPI REST + WebSocket streaming + live candle builder; Upstox V3 + OAuth; Kite (optional); AV / Twelve Data fallbacks with budgets
+  - Status: not started
+  - Next step: —
+- [ ] 10. Frontend workspace (Section 8)
+  - Status: not started
+  - Next step: —
+- [ ] 11. MCP server + `.mcp.json`
+  - Status: not started
+  - Next step: —
+- [ ] 12. DOCX/HTML report export
+  - Status: not started
+  - Next step: —
+- [ ] 13. End-to-end on recorded data + Playwright screenshots
+  - Status: not started
+  - Next step: —
+- [ ] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
+  - Status: not started
+  - Next step: —
+
+## Environment issues
+
+- Yahoo's BSE daily history is broken for `RELIANCE.BO` (it returns 1–3 rows for any range) and `500325.BO` returns nothing. The fixture is kept as a degraded-data case. BSE history should fall back to Upstox (milestone 9) or to the NSE series of the same ISIN.
+
+- The session started on the Default environment, which blocked Yahoo Finance. The session moved to a personal `technical-analysis` environment that allows the SPEC hosts as exact names, because wildcards such as `*.yahoo.com` are not accepted.
+- Chrome is at `/usr/bin/google-chrome` (`$CHROME_PATH`). Playwright's own Chromium is at `/opt/pw-browsers/chromium`.

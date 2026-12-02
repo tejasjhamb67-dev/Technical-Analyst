@@ -1,0 +1,12 @@
+# Indian delivery-equity cost model (SPEC Section 7). All rates are fractions of turnover unless noted.
+# Rates reflect NSE/SEBI schedules effective from 1 Oct 2024; see DECISIONS.md for the verification note.
+brokerage_per_order_inr: 0.0     # discount brokers charge 0 for delivery
+brokerage_pct: 0.0               # alternative percentage brokerage (applied if > 0)
+stt_buy: 0.001                   # Securities Transaction Tax 0.1% on buy (delivery)
+stt_sell: 0.001                  # STT 0.1% on sell (delivery)
+exchange_txn_nse: 0.0000297      # NSE transaction charge 0.00297% of turnover
+exchange_txn_bse: 0.0000375      # BSE transaction charge 0.00375% (group A/B)
+sebi_fee: 0.000001               # SEBI turnover fee Rs 10 per crore = 0.0001%
+stamp_duty_buy: 0.00015          # Stamp duty 0.015% on buy side only
+gst: 0.18                        # 18% GST on brokerage + exchange charges + SEBI fee
+slippage: 0.0005                 # 0.05% per side, editable
