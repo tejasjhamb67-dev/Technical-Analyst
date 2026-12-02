@@ -1,0 +1,53 @@
+# PLAN.md — build progress
+
+Each session resumes at the first unchecked milestone (SPEC Section 10).
+
+## Milestones
+
+- [x] 1. Scaffold: repo layout, Makefile, `.env.example`, config files, `.devcontainer/`, CI, `scripts/session_start.sh`
+  - Status: done. Lint, pytest, vitest and `vite build` pass locally.
+  - Next step: —
+- [ ] 2. Data layer: yfinance provider, cache, symbol resolver, market calendar, recorded fixtures (RELIANCE.NS, TCS.NS, HDFCBANK.NS, ^NSEI, ^INDIAVIX, AAPL)
+  - Status: in progress
+  - Next step: —
+- [ ] 3. Indicators + tests cross-checked against `ta`
+  - Status: not started
+  - Next step: —
+- [ ] 4. Structure, levels and clustering, trendlines, Fibonacci, candles, divergence
+  - Status: not started
+  - Next step: —
+- [ ] 5. Patterns + `bulkowski.json` + tests on synthetic and recorded examples
+  - Status: not started
+  - Next step: —
+- [ ] 6. Relative strength, regime, India extras (with fixtures), seasonality
+  - Status: not started
+  - Next step: —
+- [ ] 7. Scoring + plan generator + property tests
+  - Status: not started
+  - Next step: —
+- [ ] 8. Backtester + Indian cost model + walk-forward
+  - Status: not started
+  - Next step: —
+- [ ] 9. FastAPI REST + WebSocket streaming + live candle builder; Upstox V3 + OAuth; Kite (optional); AV / Twelve Data fallbacks with budgets
+  - Status: not started
+  - Next step: —
+- [ ] 10. Frontend workspace (Section 8)
+  - Status: not started
+  - Next step: —
+- [ ] 11. MCP server + `.mcp.json`
+  - Status: not started
+  - Next step: —
+- [ ] 12. DOCX/HTML report export
+  - Status: not started
+  - Next step: —
+- [ ] 13. End-to-end on recorded data + Playwright screenshots
+  - Status: not started
+  - Next step: —
+- [ ] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
+  - Status: not started
+  - Next step: —
+
+## Environment issues
+
+- The session started on the Default environment, which blocked Yahoo Finance. The session moved to a personal `technical-analysis` environment that allows the SPEC hosts as exact names, because wildcards such as `*.yahoo.com` are not accepted.
+- Chrome is at `/usr/bin/google-chrome` (`$CHROME_PATH`). Playwright's own Chromium is at `/opt/pw-browsers/chromium`.

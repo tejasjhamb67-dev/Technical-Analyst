@@ -1,0 +1,7 @@
+# Application defaults (overridable from .env)
+default_capital_inr: 1000000
+default_risk_pct: 1.0
+max_portfolio_heat_pct: 6.0
+poll_seconds_delayed: 15
+cache_dir: data/cache
+db_path: data/cache/ta.duckdb
