@@ -246,6 +246,12 @@ class Workspace:
         h = self.history(symbol, interval)
         inst = self.resolve(symbol)
         frame = ind.compute_all(h.df, params, tz=inst.timezone, intraday=interval in ("1m", "5m", "15m", "30m", "1h"))
+        if "rs" in columns and inst.benchmark:
+            try:
+                b = self.history(inst.benchmark, interval).df["close"].reindex(h.df.index, method="ffill")
+                frame["rs"] = h.df["close"] / b * 100
+            except (ProviderError, LookupError, FileNotFoundError):
+                pass
         t = [int(pd.Timestamp(x).timestamp()) for x in frame.index]
         cols = columns or list(frame.columns)
         series = {c: [[ti, None if v != v else round(float(v), 6)] for ti, v in zip(t, frame[c].tolist(), strict=True)]
