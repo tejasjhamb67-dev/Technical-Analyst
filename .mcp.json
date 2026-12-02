@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "technical-analysis": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "mcp_server.server"],
+      "env": {}
+    }
+  },
+  "_optional_external_servers": {
+    "_note": "Copy any of these into mcpServers to enable them (see README: claude mcp add ...)",
+    "zerodha-kite": { "type": "http", "url": "https://mcp.kite.trade/mcp" },
+    "alphavantage": { "type": "http", "url": "https://mcp.alphavantage.co/mcp?apikey=YOUR_ALPHAVANTAGE_API_KEY" },
+    "yfinance": { "command": "uvx", "args": ["yfinance-mcp"] }
+  }
+}

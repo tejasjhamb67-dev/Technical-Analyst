@@ -33,6 +33,8 @@ class Band(BaseModel):
     to_upper_pct: float | None
     to_lower_pct: float | None
     near_circuit: bool
+    reference_close: float | None = None
+    note: str = ""
 
 
 class FnO(BaseModel):
@@ -89,8 +91,12 @@ def price_band(symbol: str, bands: pd.DataFrame | None, prev_close: float | None
                     upper=None, lower=None, to_upper_pct=None, to_lower_pct=None, near_circuit=False)
     up, lo = prev_close * (1 + pct / 100), prev_close * (1 - pct / 100)
     tu, tl = (up / price - 1) * 100, (price / lo - 1) * 100
+    note = ""
+    if price > up * 1.001 or price < lo * 0.999:
+        note = ("price is outside today's band computed from the reference close: the band category may have changed since "
+                "this price, or the reference close is not the exchange's previous close")
     return Band(band_pct=pct, category=f"{pct:g}% band", upper=up, lower=lo, to_upper_pct=tu, to_lower_pct=tl,
-                near_circuit=min(tu, tl) <= 1.0)
+                near_circuit=min(tu, tl) <= 1.0, reference_close=prev_close, note=note)
 
 
 def fno_snapshot(underlying: str, fo: pd.DataFrame | None) -> FnO | None:

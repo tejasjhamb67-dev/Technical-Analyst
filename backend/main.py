@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
 from engine.indicators import IndicatorParams
 
@@ -148,6 +148,14 @@ def get_drawings(symbol: str, ws: Workspace = Depends(get_workspace)) -> list:
 def put_drawings(symbol: str, drawings: list = Body(...), ws: Workspace = Depends(get_workspace)) -> dict:
     ws.store.put_drawings(symbol.upper(), drawings)
     return {"saved": len(drawings)}
+
+
+@app.get("/api/report/{symbol}")
+def report(symbol: str, format: str = Query("docx", pattern="^(docx|html)$"), ws: Workspace = Depends(get_workspace)):
+    """Download the analysis report as Word (.docx) or HTML."""
+    path = ws.report(symbol, format)
+    media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document" if format == "docx" else "text/html"
+    return FileResponse(path, media_type=media, filename=path.name if format == "docx" else None)
 
 
 @app.get("/api/news/{symbol}")

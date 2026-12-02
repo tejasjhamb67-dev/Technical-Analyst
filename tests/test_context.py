@@ -191,3 +191,9 @@ def test_results_reaction_synthetic():
 
 def test_last_date_matches_fixtures():
     assert isinstance(nse_last_date(), date)
+
+
+def test_price_band_outside_flagged():
+    b = india.price_band("ZZZ", pd.DataFrame({"Symbol": ["ZZZ"], "Series": ["EQ"], "band_pct": [5.0]}), 100.0, 110.0)
+    assert b.note and b.reference_close == 100.0
+    assert india.price_band("ZZZ", pd.DataFrame({"Symbol": ["ZZZ"], "Series": ["EQ"], "band_pct": [5.0]}), 100.0, 103.0).note == ""

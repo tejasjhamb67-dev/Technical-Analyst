@@ -1,5 +1,7 @@
 # PLAN.md — build progress
 
+**Status: all 14 milestones complete.** `make test` passes 207 offline tests plus 10 Vitest tests; `make e2e` passes on 5 symbols.
+
 Each session resumes at the first unchecked milestone (SPEC Section 10).
 
 ## Milestones
@@ -39,18 +41,18 @@ Each session resumes at the first unchecked milestone (SPEC Section 10).
     - Watchlist with sparklines and score badges, a 2/4 chart grid with synced crosshair, and WebSocket live updates.
     - Playwright screenshots are in `docs/screenshots/`.
   - Next step: —
-- [ ] 11. MCP server + `.mcp.json`
-  - Status: not started
+- [x] 11. MCP server + `.mcp.json`
+  - Status: done. `mcp_server/server.py` (FastMCP, stdio) with all 9 SPEC tools; `.mcp.json` registers it and lists the optional external MCPs. Tests call each tool in-process and do a real stdio handshake.
   - Next step: —
-- [ ] 12. DOCX/HTML report export
-  - Status: not started
+- [x] 12. DOCX/HTML report export
+  - Status: done. `backend/report.py` builds a cover, verdict and breakdown, matplotlib chart snapshot, levels, patterns, plan, scenarios, backtest, and sources with timestamps. Served by `/api/report/{symbol}`; the UI has .docx and HTML buttons.
   - Next step: —
-- [ ] 13. End-to-end on recorded data + Playwright screenshots
-  - Status: not started
+- [x] 13. End-to-end on recorded data + Playwright screenshots
+  - Status: done. `make e2e` serves the API and UI on recorded data and runs Playwright on RELIANCE.NS, INFY.NS, A2ZINFRA.NS (5% price band), ^NSEI and AAPL: charts render in about 0.5 s with no console errors. Screenshots are in `docs/screenshots/`. Fixed during the run: price bands now use the NSE bhavcopy close, active patterns are limited to recent ones, the time-scale bug from milestone 10 was caught. CI now runs the smoke test too.
   - Next step: —
-- [ ] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
-  - Status: not started
-  - Next step: —
+- [x] 14. README, `docs/METHODOLOGY.md`, final DECISIONS review
+  - Status: done.
+  - Next step: none; all milestones are complete. Possible follow-ups: verify the Bulkowski figures and cost rates online, Nifty 500 breadth, KiteTicker streaming, and an MCP SDK v2 migration.
 
 ## Environment issues
 

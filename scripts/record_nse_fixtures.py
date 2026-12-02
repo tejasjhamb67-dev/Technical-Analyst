@@ -25,7 +25,7 @@ from backend.data.providers.yfinance_provider import default_fetch  # noqa: E402
 
 OUT = ROOT / "tests" / "fixtures" / "nse"
 YF = ROOT / "tests" / "fixtures" / "yf"
-EQ = ["RELIANCE", "TCS", "HDFCBANK", "INFY", "SUZLON"]
+EQ = ["RELIANCE", "TCS", "HDFCBANK", "INFY", "SUZLON", "A2ZINFRA"]
 FO = ["RELIANCE", "TCS", "HDFCBANK", "INFY", "NIFTY", "BANKNIFTY"]
 
 

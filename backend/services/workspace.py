@@ -235,6 +235,20 @@ class Workspace:
         self._bt_cache[key] = (day, out)
         return out
 
+    def report(self, symbol: str, fmt: str = "docx", include_backtest: bool = True) -> Path:
+        from ..report import export
+
+        if fmt not in ("docx", "html"):
+            raise ValueError("format must be docx or html")
+        p, a = self.plan(symbol)
+        bt_out = None
+        if include_backtest:
+            try:
+                bt_out = self.backtest(a.symbol, years=10, walk=False)
+            except Exception as e:  # a report without a backtest is still useful
+                log.warning("backtest for report failed: %s", e)
+        return export(a, p, self.daily_for(a), fmt, Path(self.settings.reports_dir), bt_out)
+
     def setup_stats(self, symbol: str) -> SetupStats | None:
         for (sym, _y, _w, _h), (_d, out) in self._bt_cache.items():
             if sym == symbol:

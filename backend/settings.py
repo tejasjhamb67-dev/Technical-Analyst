@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     default_capital_inr: float = 1_000_000
     default_risk_pct: float = 1.0
     cache_dir: Path = Field(default=ROOT / "data" / "cache")
+    reports_dir: Path = Field(default=ROOT / "reports")
     ui_base_url: str = "http://localhost:5173"
 
 

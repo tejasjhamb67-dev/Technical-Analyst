@@ -141,7 +141,10 @@ def run_analysis(inp: AnalysisInputs) -> Analysis:
                 sd.dominant.end.index += off
 
     fib = fibm.analyze_fibonacci(sd.dominant, sd.swings)
-    patt = pat.detect_patterns(d)
+    patt = pat.detect_patterns(d, lookback=150)
+    # "active" = still forming, or confirmed with a breakout in the last 60 bars (older breakouts are history)
+    recent = [p for p in patt.patterns if p.status == "forming" or (p.breakout_index is not None and p.breakout_index >= len(d) - 60)]
+    patt = pat.PatternResult(patterns=recent, overlays=pat.pattern_overlays(recent))
     extra = [lvl.Candidate(price=p.target, tool="pattern_target", label=f"{p.name} target") for p in patt.patterns]
     fib_prices = {f"Fib {x.ratio * 100:.1f}% {x.kind}": x.price for x in fib.levels}
     levels = lvl.analyze_levels(d, w if sw else None, sd, sw, fib_prices, extra, inp.earnings_dates)
@@ -163,7 +166,13 @@ def run_analysis(inp: AnalysisInputs) -> Analysis:
     prev_close = float(d["close"].iloc[-2]) if len(d) > 1 else None
     india = None
     if inp.currency == "INR":
+        # price bands apply to the exchange's as-traded previous close (NSE bhavcopy), not the adjusted series
         raw_prev = prev_close
+        if inp.delivery is not None and "CLOSE_PRICE" in inp.delivery:
+            bar_day = pd.Timestamp(d.index[-1]).tz_convert(inp.timezone).date()
+            prior = inp.delivery[[pd.Timestamp(t).date() < bar_day for t in inp.delivery.index]]
+            if len(prior):
+                raw_prev = float(prior["CLOSE_PRICE"].iloc[-1])
         india = indm.analyze_india(inp.symbol, inp.delivery, inp.fo, inp.bands, raw_prev, price, inp.fno)
     season = sea.analyze_seasonality(d["close"], inp.timezone, inp.earnings_dates or None) if len(d) > 300 else None
     next_results = season.results.next_date if season and season.results else None
