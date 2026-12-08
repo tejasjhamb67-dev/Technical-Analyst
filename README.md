@@ -67,7 +67,7 @@ Keys live only in `.env` (git-ignored) or Codespaces secrets, and are never logg
 - **Search:** press **Ctrl K** (⌘K on Mac) or `/` and type a symbol or company name. Any Yahoo ticker works too (e.g. `AAPL`, `500325`).
 - **Stock page: `/?s=RELIANCE`** shows the chart with levels, verdict and score scale, plan, score breakdown, level ladder, scenarios, patterns and signals, and context. Every number shows its source and IST timestamp, and the page refreshes every 30 s.
 - The text summary is at `/?api=brief&symbol=TCS`. Run it locally with `make web`; `make e2e-web` takes screenshots on recorded data.
-- In claude.ai: upload `dist/technicals-skill.zip` (`make skill-zip`) under **Settings → Capabilities → Skills**, then write `technicals reliance` in any chat.
+- In claude.ai: upload `dist/technicalanalysis-skill.zip` (`make skill-zip`) under **Settings → Capabilities → Skills**, then write `/technicalanalysis reliance` in any chat. In Claude Code the same skill ships in `.claude/skills/technicalanalysis/`.
 
 ## Use it in the Claude app: `/technicals` and the live dashboard
 

@@ -65,8 +65,8 @@ mcp:  ## run the MCP server on stdio (normally started by Claude via .mcp.json)
 claude-desktop:  ## register the MCP server in the Claude desktop app (then restart the app)
 	$(PY) scripts/install_claude_desktop.py
 
-skill-zip:  ## package the /technicals skill for upload in Claude (Settings → Capabilities → Skills)
-	mkdir -p dist && cd claude-skill && rm -f ../dist/technicals-skill.zip && zip -qr ../dist/technicals-skill.zip technicals && echo "dist/technicals-skill.zip"
+skill-zip:  ## package the /technicalanalysis and /technicals skills for upload in Claude (Settings → Capabilities → Skills)
+	mkdir -p dist && cd claude-skill && for s in technicalanalysis technicals; do rm -f ../dist/$$s-skill.zip && zip -qr ../dist/$$s-skill.zip $$s && echo "dist/$$s-skill.zip"; done
 
 fixtures:  ## re-record offline test fixtures (network; never calls Alpha Vantage)
 	$(PY) scripts/record_fixtures.py
